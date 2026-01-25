@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model LandParcel {
+  id            Int      @id @default(autoincrement())
+  khasraNumber  String   @unique
+  parcelId      Int?      @unique
+  khataNumber   String
+  ownerAddress  String
+  ownerCNIC     String
+  area          Int
+  onChainId     Int?
+  documentHash  String?
+  createdAt     DateTime @default(now())
+}
+
+model MutationRequest {
+  id              Int      @id @default(autoincrement())
+  parcelId        Int
+  sellerAddress   String
+  buyerCNIC       String
+  documentHash    String
+  documentPath    String
+  status          String   // PENDING, APPROVED, REJECTED
+  createdAt       DateTime @default(now())
+}
+
+model User {
+  cnic          String   @id
+  walletAddress String   @unique
+  name          String
+  phone         String?
+}

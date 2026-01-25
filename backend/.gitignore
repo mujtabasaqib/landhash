@@ -1,0 +1,35 @@
+# Dependencies
+node_modules
+
+# Environment
+.env
+.env.local
+
+# Uploads (sensitive encrypted files)
+uploads/*
+!uploads/.gitkeep
+
+# Data (don't commit real land records)
+data/land-records.csv
+data/sample-fards/*.pdf
+
+# Keep example/dummy data
+!data/land-records.example.csv
+
+# Prisma
+prisma/migrations/*
+!prisma/migrations/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+
+# Build
+dist/
+build/
+
+# TypeScript
+*.tsbuildinfo

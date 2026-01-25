@@ -1,0 +1,116 @@
+import 'dotenv/config'
+import fs from 'fs';
+import path from 'path';
+import csv from 'csv-parser';
+import { ethers, Contract } from 'ethers';
+import { PrismaPg } from '@prisma/adapter-pg'
+import { PrismaClient } from '@prisma/client';
+import { HashService } from '../services/hashService';
+const LandRegistryArtifact = require('../../../artifacts/contracts/LandRegistry.sol/LandRegistry.json');
+
+const connectionString = `${process.env.DATABASE_URL}`
+
+const adapter = new PrismaPg({ connectionString })
+const prisma = new PrismaClient({ adapter })
+
+interface LandRecord {
+  ownerName: string;
+  fatherName: string;
+  cnic: string;
+  khasraNumber: string;
+  khataNumber: string;
+  area: string;
+  landType: string;
+  districtCode: string;
+  tehsilCode: string;
+  documentPath: string;
+}
+
+async function compareRecords(){
+  const records: LandRecord[] = [];
+  
+  // 1. Read CSV
+  const csvPath = path.join(__dirname, '../../data/user-records.csv');
+  
+  await new Promise((resolve, reject) => {
+    fs.createReadStream(csvPath)
+      .pipe(csv())
+      .on('data', (row: LandRecord) => records.push(row))
+      .on('end', resolve)
+      .on('error', reject);
+  });
+  
+  console.log(`Found ${records.length} records to process`);
+
+   // 2. Connect to blockchain
+   const provider = new ethers.JsonRpcProvider('http://localhost:8545'); // Hardhat node
+   const wallet = new ethers.Wallet('0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80', provider);
+  const contractAddress = '0x5FbDB2315678afecb367f032d93F642f64180aa3';
+  const contractABI = LandRegistryArtifact.abi;
+  const contract = new ethers.Contract(contractAddress, contractABI, wallet);
+
+  for(const record of records){
+    try {
+      console.log(`Processing ${record.khasraNumber}...`);
+      
+      //Hash of user document
+      let documentHash: string;
+      documentHash = HashService.hashDocument(Buffer.from(JSON.stringify(record)));
+
+      // 2. Get record from DB (fast)
+      const dbParcel = await prisma.landParcel.findUnique({
+       where: { khasraNumber: record.khasraNumber  }
+      });
+
+      if (!dbParcel) {
+          console.log("Parcel not found in db");
+          continue;
+      } else {
+          if (documentHash !== dbParcel.documentHash) {
+           console.log("Hashes dont match on db");
+          } else {
+            console.log("Hashes match on db");
+          }
+      }
+
+      //Compare with on chainhash
+      const onChainParcel = await contract.getParcelByKhasra(record.khasraNumber);
+
+      if(!onChainParcel){
+          console.log("Parcel not found on chain");
+          continue;
+      }
+
+      console.log("on chain: ");
+      console.log(onChainParcel);
+
+      if(documentHash !== onChainParcel.initialDocHash){
+          console.log("x Not Verified, hashes dont match on chain");
+          continue;
+      } else {
+          console.log("Verified on chain document hashes match");
+      }
+
+
+    } catch(error){
+      console.error(`✗ Failed ${record.khasraNumber}:`, error);
+    }
+  }
+
+
+   const total = await contract.totalParcels();
+    console.log("Total parcels:", total.toString());
+
+   //  const parcel = await contract.getParcel(0);
+   //   console.log("Parcel 1:", parcel);
+
+     console.log("db records: ");
+     const recs = await prisma.landParcel.findMany(); // get all rows
+     console.log(recs);
+  
+ 
+  await prisma.$disconnect();
+}
+
+// Run
+compareRecords().catch(console.error);

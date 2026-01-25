@@ -1,0 +1,3 @@
+ownerName,fatherName,cnic,khasraNumber,khataNumber,area,landType,districtCode,tehsilCode,documentPath
+Muhammad Ali,Abdul Rahman,12345-6789012-3,123/456,KH-789,5000,AGRICULTURAL,1,101,data/sample-fards/fard-001.pdf
+Fatima Khan,Imran Khan,98765-4321098-7,789/012,KH-345,3000,RESIDENTIAL,1,101,data/sample-fards/fard-002.pdf
