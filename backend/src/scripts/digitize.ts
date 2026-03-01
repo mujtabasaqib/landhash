@@ -118,8 +118,8 @@ async function digitizeLandRecords() {
  const total = await contract.totalParcels();
  console.log("Total parcels:", total.toString());
 
- const parcel = await contract.getParcel(2);
- console.log("Parcel 2:", parcel);
+// const parcel = await contract.getParcel(2);
+// console.log("Parcel 2:", parcel);
 
   
   console.log('Digitization complete!');

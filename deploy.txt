@@ -1,0 +1,5 @@
+
+npx hardhat node
+
+npx hardhat ignition deploy ignition/modules/LandRegistry.ts --network localhost
+

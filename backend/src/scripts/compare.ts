@@ -104,9 +104,9 @@ async function compareRecords(){
    //  const parcel = await contract.getParcel(0);
    //   console.log("Parcel 1:", parcel);
 
-     console.log("db records: ");
-     const recs = await prisma.landParcel.findMany(); // get all rows
-     console.log(recs);
+//     console.log("db records: ");
+//     const recs = await prisma.landParcel.findMany(); // get all rows
+//     console.log(recs);
   
  
   await prisma.$disconnect();

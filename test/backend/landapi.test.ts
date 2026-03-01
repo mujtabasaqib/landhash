@@ -1,0 +1,152 @@
+import request from "supertest";
+// import app from "../../backend/src/app";
+
+// ─────────────────────────────────────────────
+// Land Registration - Digitize Land Records
+// ─────────────────────────────────────────────
+describe("Land Registration - Digitize Land Records", () => {
+  it("should register a new land parcel", async () => {
+    expect(true).toBe(false);
+  });
+  it("should store records in database", async () => {
+    expect(true).toBe(false);
+  });
+  it("should store hashes on blockchain", async () => {
+    expect(true).toBe(false);
+  });
+  it("should store mapping b/w onchain record and database record", async () => {
+    expect(true).toBe(false);
+  });
+});
+
+// ─────────────────────────────────────────────
+// Ownership Transfer
+// ─────────────────────────────────────────────
+describe("Ownership Transfer", () => {
+  it("should initiate a transfer request from current owner", async () => {
+    expect(true).toBe(false);
+  });
+  it("should reject transfer if caller is not the owner", async () => {
+    expect(true).toBe(false);
+  });
+  it("should update owner in database after successful transfer", async () => {
+    expect(true).toBe(false);
+  });
+  it("should update owner on blockchain after successful transfer", async () => {
+    expect(true).toBe(false);
+  });
+  it("should keep transfer history/audit trail", async () => {
+    expect(true).toBe(false);
+  });
+});
+
+// ─────────────────────────────────────────────
+// Land Record Verification
+// ─────────────────────────────────────────────
+describe("Land Record Verification", () => {
+  it("should return land record details by parcel ID", async () => {
+    expect(true).toBe(false);
+  });
+  it("should verify record integrity by comparing with onchain hash", async () => {
+    expect(true).toBe(false);
+  });
+   it("should verify record hash by comparing with db hash", async () => {
+    expect(true).toBe(false);
+  });
+  it("should flag a record as tampered if hashes do not match", async () => {
+    expect(true).toBe(false);
+  });
+  it("should return 404 for a non-existent parcel ID", async () => {
+    expect(true).toBe(false);
+  });
+});
+
+// ─────────────────────────────────────────────
+// Role Based Access Control
+// ─────────────────────────────────────────────
+describe("Role Based Access Control", () => {
+  it("should allow admin to register a new land parcel", async () => {
+    expect(true).toBe(false);
+  });
+  it("should allow government official to approve transfer", async () => {
+    expect(true).toBe(false);
+  });
+  it("should reject a regular user from registering a parcel", async () => {
+    expect(true).toBe(false);
+  });
+  it("should reject unauthenticated request on protected routes", async () => {
+    expect(true).toBe(false);
+  });
+  it("should return 403 when user accesses a route above their role", async () => {
+    expect(true).toBe(false);
+  });
+});
+
+// ─────────────────────────────────────────────
+// Document / Attachment Management
+// ─────────────────────────────────────────────
+describe("Document Management", () => {
+  it("should upload a document and attach it to a land parcel", async () => {
+    expect(true).toBe(false);
+  });
+  it("should store document hash on blockchain", async () => {
+    expect(true).toBe(false);
+  });
+  it("should retrieve document metadata by parcel ID", async () => {
+    expect(true).toBe(false);
+  });
+  it("should reject upload of unsupported file types", async () => {
+    expect(true).toBe(false);
+  });
+});
+
+// ─────────────────────────────────────────────
+// Dispute Management
+// ─────────────────────────────────────────────
+describe("Dispute Management", () => {
+  it("should allow a user to raise a dispute on a land parcel", async () => {
+    expect(true).toBe(false);
+  });
+  it("should allow admin to resolve a dispute", async () => {
+    expect(true).toBe(false);
+  });
+  it("should reject duplicate disputes on the same parcel by the same user", async () => {
+    expect(true).toBe(false);
+  });
+  it("should log dispute resolution on blockchain", async () => {
+    expect(true).toBe(false);
+  });
+});
+
+// ─────────────────────────────────────────────
+// Search & Query
+// ─────────────────────────────────────────────
+describe("Search and Query", () => {
+  it("should search land parcels by owner name", async () => {
+    expect(true).toBe(false);
+  });
+  it("should search land parcels by location / coordinates", async () => {
+    expect(true).toBe(false);
+  });
+  it("should return paginated results for large datasets", async () => {
+    expect(true).toBe(false);
+  });
+  it("should return empty array when no results match query", async () => {
+    expect(true).toBe(false);
+  });
+});
+
+// ─────────────────────────────────────────────
+// Audit Trail
+// ─────────────────────────────────────────────
+describe("Audit Trail", () => {
+  it("should log every state change of a land parcel", async () => {
+    expect(true).toBe(false);
+  });
+  it("should return full history of a parcel by parcel ID", async () => {
+    expect(true).toBe(false);
+  });
+  it("should not allow modification of audit logs", async () => {
+    expect(true).toBe(false);
+  });
+});
