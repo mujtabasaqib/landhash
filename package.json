@@ -21,5 +21,8 @@
     "supertest": "^7.2.2",
     "ts-jest": "^29.4.6",
     "typescript": "~5.8.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.3.1"
   }
 }

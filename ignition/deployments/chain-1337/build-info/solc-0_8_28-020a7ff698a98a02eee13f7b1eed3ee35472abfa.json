@@ -1,0 +1,39 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-020a7ff698a98a02eee13f7b1eed3ee35472abfa",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "userSourceNameMap": {
+    "contracts/LandRegistry.sol": "project/contracts/LandRegistry.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode",
+            "evm.deployedBytecode",
+            "evm.methodIdentifiers",
+            "metadata"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/LandRegistry.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.28;\n\ncontract LandRegistry {\n    \n    struct LandParcel {\n        uint256 parcelId;\n        string khasraNumber;\n        address currentOwner;\n        uint256 registrationDate;\n        bytes32 initialDocHash;\n    }\n    \n    mapping(uint256 => LandParcel) public parcels;\n    mapping(string => uint256) public khasraToParcelId; \n    uint256 public totalParcels;\n    \n    event ParcelRegistered(\n        uint256 indexed parcelId,\n        string khasraNumber,\n        address indexed owner\n    );\n    \n    function registerParcel(\n        string memory _khasraNumber,\n        address _owner,\n        bytes32 _documentHash\n    ) external returns (uint256) {\n        require(khasraToParcelId[_khasraNumber] == 0, \"Already registered\");\n        \n        totalParcels++;\n        \n        parcels[totalParcels] = LandParcel({\n            parcelId: totalParcels,\n            khasraNumber: _khasraNumber,\n            currentOwner: _owner,\n            registrationDate: block.timestamp,\n            initialDocHash: _documentHash\n        });\n        \n        khasraToParcelId[_khasraNumber] = totalParcels;  \n        \n        emit ParcelRegistered(totalParcels, _khasraNumber, _owner);\n        \n        return totalParcels;\n    }\n    \n    function getParcel(uint256 _parcelId) external view returns (LandParcel memory) {\n        return parcels[_parcelId];\n    }\n\n    function getParcelByKhasra(string memory _khasraNumber) \n      external \n      view \n      returns (LandParcel memory) {\n      uint256 parcelId = khasraToParcelId[_khasraNumber];\n      require(parcelId > 0, \"Parcel not found\");\n      return parcels[parcelId];\n    }\n}\n"
+      }
+    }
+  }
+}
