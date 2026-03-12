@@ -6,33 +6,249 @@ datasource db {
   provider = "postgresql"
 }
 
-model LandParcel {
-  id            Int      @id @default(autoincrement())
-  khasraNumber  String   @unique
-  parcelId      Int?      @unique
-  khataNumber   String
-  ownerAddress  String
-  ownerCNIC     String
-  area          Int
-  onChainId     Int?
-  documentHash  String?
-  createdAt     DateTime @default(now())
+enum Role {
+  ADMIN
+  TEHSILDAR
+  PATWARI
+  LANDOWNER
 }
 
-model MutationRequest {
-  id              Int      @id @default(autoincrement())
-  parcelId        Int
-  sellerAddress   String
-  buyerCNIC       String
-  documentHash    String
-  documentPath    String
-  status          String   // PENDING, APPROVED, REJECTED
-  createdAt       DateTime @default(now())
+enum ParcelStatus {
+  DRAFT               
+  PENDING_APPROVAL    
+  APPROVED            
+  REJECTED            
+  ANCHORED            
+}
+
+enum MutationStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  ANCHORED
+}
+
+enum TransferStatus {
+  INITIATED
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  COMPLETED           
+}
+
+enum EncumbranceType {
+  MORTGAGE
+  LIEN
+  COURT_ORDER
+  DISPUTE
+  OTHER
+}
+
+enum EncumbranceStatus {
+  ACTIVE
+  RELEASED
+}
+
+enum Chain {
+  ETH
+  BTC
+  BOTH
+}
+
+enum AnchorStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+enum NotificationType {
+  MUTATION_SUBMITTED
+  MUTATION_APPROVED
+  MUTATION_REJECTED
+  TRANSFER_INITIATED
+  TRANSFER_APPROVED
+  TRANSFER_REJECTED
+  TRANSFER_COMPLETED
+  ENCUMBRANCE_ADDED
+  ENCUMBRANCE_RELEASED
+  RECORD_ANCHORED
 }
 
 model User {
-  cnic          String   @id
-  walletAddress String   @unique
+  id            Int      @id @default(autoincrement())
+  cnic          String   @unique
+  walletAddress String?  @unique
   name          String
-  phone         String?
+  phone         String
+  email         String?  @unique
+  password      String   
+  mustChangePassword Boolean  @default(false) 
+  address       String?
+  role          Role     @default(LANDOWNER)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  ownedParcels        LandParcel[]      @relation("ParcelOwner")
+  digitizedParcels    LandParcel[]      @relation("ParcelDigitizer")
+  approvedParcels     LandParcel[]      @relation("ParcelApprover")
+  mutationRequests    MutationRequest[] @relation("MutationRequester")
+  approvedMutations   MutationRequest[] @relation("MutationApprover")
+  transfersAsSeller   TransferRequest[] @relation("TransferSeller")
+  transfersAsBuyer    TransferRequest[] @relation("TransferBuyer")
+  approvedTransfers   TransferRequest[] @relation("TransferApprover")
+  auditLogs           AuditLog[]
+  notifications       Notification[]
+}
+
+model LandParcel {
+  id            Int          @id @default(autoincrement())
+  khasraNumber  String       @unique
+  khataNumber   String
+  khewatNumber  String?
+  mauza         String
+  tehsil        String
+  district      String
+  area          Decimal
+  areaUnit      String       @default("Marla")
+  landUse       String?
+  status        ParcelStatus @default(DRAFT)
+
+  latitude      Float?
+  longitude     Float?
+
+  ownerCnic     String
+  ownerId       Int?
+  owner         User?        @relation("ParcelOwner", fields: [ownerId], references: [id])
+
+  digitizedById Int?
+  digitizedBy   User?        @relation("ParcelDigitizer", fields: [digitizedById], references: [id])
+  approvedById  Int?
+  approvedBy    User?        @relation("ParcelApprover", fields: [approvedById], references: [id])
+  approvedAt    DateTime?
+
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  mutationRequests  MutationRequest[]
+  transferRequests  TransferRequest[]
+  encumbrances      Encumbrance[]
+  anchoredDocs      AnchoredDocument[]
+  auditLogs         AuditLog[]
+}
+
+model AnchoredDocument {
+  id            Int    @id @default(autoincrement())
+  parcelId      Int
+  parcel        LandParcel   @relation(fields: [parcelId], references: [id])
+  fileName      String
+  filePath      String
+  documentType  String
+  sha256Hash    String
+  hashPayload   Json
+  
+  ethTxHash     String?
+  ethBlockNumber BigInt?
+  
+  btcTxId       String?
+  btcBlockHeight BigInt?
+  
+  anchorStatus  AnchorStatus @default(PENDING)
+  chain         Chain
+  createdAt     DateTime     @default(now())
+  anchoredAt    DateTime?
+}
+
+model MutationRequest {
+  id              Int             @id @default(autoincrement())
+  parcelId        Int
+  parcel          LandParcel      @relation(fields: [parcelId], references: [id])
+  mutationType    String          
+  status          MutationStatus  @default(DRAFT)
+  notes           String?
+
+  requestedById   Int
+  requestedBy     User            @relation("MutationRequester", fields: [requestedById], references: [id])
+  approvedById    Int?
+  approvedBy      User?           @relation("MutationApprover", fields: [approvedById], references: [id])
+  approvedAt      DateTime?
+  rejectionReason String?
+
+  documentHash    String
+  documentPath    String
+
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+model TransferRequest {
+  id              Int             @id @default(autoincrement())
+  parcelId        Int
+  parcel          LandParcel      @relation(fields: [parcelId], references: [id])
+  status          TransferStatus  @default(INITIATED)
+
+  sellerId        Int
+  seller          User            @relation("TransferSeller", fields: [sellerId], references: [id])
+  buyerId         Int
+  buyer           User            @relation("TransferBuyer", fields: [buyerId], references: [id])
+  approvedById    Int?
+  approvedBy      User?           @relation("TransferApprover", fields: [approvedById], references: [id])
+
+  transferPrice   Decimal?        
+  documentHash    String?
+  rejectionReason String?
+
+  ethTxHash       String?
+
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  completedAt     DateTime?
+}
+
+model Encumbrance {
+  id              Int               @id @default(autoincrement())
+  parcelId        Int
+  parcel          LandParcel        @relation(fields: [parcelId], references: [id])
+  type            EncumbranceType
+  status          EncumbranceStatus @default(ACTIVE)
+  description     String
+  issuedBy        String            
+  referenceNumber String?           
+  documentHash    String?
+  documentPath    String?
+
+  ethTxHash       String?
+
+  activeFrom      DateTime          @default(now())
+  releasedAt      DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+}
+
+model AuditLog {
+  id          Int        @id @default(autoincrement())
+  userId      Int
+  user        User       @relation(fields: [userId], references: [id])
+  parcelId    Int?
+  parcel      LandParcel? @relation(fields: [parcelId], references: [id])
+  action      String     
+  entityType  String     
+  entityId    Int
+  metadata    Json?      
+  ipAddress   String?
+  createdAt   DateTime   @default(now())
+}
+
+model Notification {
+  id          Int              @id @default(autoincrement())
+  userId      Int
+  user        User             @relation(fields: [userId], references: [id])
+  type        NotificationType
+  title       String
+  message     String
+  isRead      Boolean          @default(false)
+  entityType  String?          
+  entityId    Int?
+  createdAt   DateTime         @default(now())
 }

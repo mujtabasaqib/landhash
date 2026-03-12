@@ -44,9 +44,15 @@ async function digitizeLandRecords() {
 
   // 2. Connect to blockchain
   const provider = new ethers.JsonRpcProvider('http://localhost:8545'); // Hardhat node
+  
+ // const provider = new ethers.JsonRpcProvider('http://127.0.0.1:8546'); // geth node 2
   const wallet = new ethers.Wallet('0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80', provider);
 
+  //const wallet = new ethers.Wallet(process.env.PRIVATE_KEYY, provider);
+  
   const contractAddress = '0x5FbDB2315678afecb367f032d93F642f64180aa3';
+  //const contractAddress = '0xdB7d6AB1f17c6b31909aE466702703dAEf9269Cf'; //geth 
+
   const contractABI = LandRegistryArtifact.abi;
   const contract = new ethers.Contract(contractAddress, contractABI, wallet);
   
