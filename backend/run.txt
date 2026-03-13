@@ -1,0 +1,5 @@
+# development (auto-reloads on save)
+npm run dev
+
+# production
+npm run build && npm start

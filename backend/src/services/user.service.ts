@@ -1,0 +1,154 @@
+import bcrypt from "bcrypt";
+import { Role } from "@prisma/client";
+import prisma from "../lib/prisma";
+import { sendGovtActorWelcomeEmail } from "./email.service";
+
+const GOVT_ROLES: Role[] = [Role.PATWARI, Role.TEHSILDAR];
+const SALT_ROUNDS = 10;
+
+function generateTemporaryPassword(): string {
+  const chars =
+    "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#$!";
+  return Array.from({ length: 12 }, () =>
+    chars.charAt(Math.floor(Math.random() * chars.length))
+  ).join("");
+}
+
+export interface CreateGovtActorInput {
+  cnic: string;
+  name: string;
+  phone: string;
+  email: string;
+  address?: string;
+  role: Role;
+}
+
+export interface RegisterLandownerInput {
+  cnic: string;
+  name: string;
+  phone: string;
+  email?: string;
+  password: string;
+  address?: string;
+}
+
+export async function createGovtActor(input: CreateGovtActorInput) {
+  if (!GOVT_ROLES.includes(input.role)) {
+    throw new Error("Invalid role. Must be PATWARI or TEHSILDAR.");
+  }
+
+  const existing = await prisma.user.findFirst({
+    where: { OR: [{ cnic: input.cnic }, { email: input.email }] },
+  });
+
+  if (existing) {
+    const conflict = existing.cnic === input.cnic ? "CNIC" : "email";
+    throw new Error(`A user with this ${conflict} already exists.`);
+  }
+
+  const temporaryPassword = generateTemporaryPassword();
+  const hashedPassword = await bcrypt.hash(temporaryPassword, SALT_ROUNDS);
+
+  const user = await prisma.user.create({
+    data: {
+      cnic: input.cnic,
+      name: input.name,
+      phone: input.phone,
+      email: input.email,
+      address: input.address,
+      role: input.role,
+      password: hashedPassword,
+      mustChangePassword: true,
+    },
+    select: {
+      id: true,
+      cnic: true,
+      name: true,
+      email: true,
+      phone: true,
+      role: true,
+      isActive: true,
+      mustChangePassword: true,
+      createdAt: true,
+    },
+  });
+
+  try {
+  await sendGovtActorWelcomeEmail(
+    input.email,
+    input.name,
+    input.role,
+    temporaryPassword
+  );
+} catch (emailErr) {
+  console.error("Failed to send welcome email:", emailErr);
+}
+
+  return user;
+}
+
+export async function registerLandowner(input: RegisterLandownerInput) {
+  const existing = await prisma.user.findFirst({
+    where: {
+      OR: [
+        { cnic: input.cnic },
+        ...(input.email ? [{ email: input.email }] : []),
+      ],
+    },
+  });
+
+  if (existing) {
+    const conflict = existing.cnic === input.cnic ? "CNIC" : "email";
+    throw new Error(`A user with this ${conflict} already exists.`);
+  }
+
+  const hashed = await bcrypt.hash(input.password, SALT_ROUNDS);
+
+  return prisma.user.create({
+    data: {
+      cnic: input.cnic,
+      name: input.name,
+      phone: input.phone,
+      email: input.email,
+      address: input.address,
+      password: hashed,
+      role: Role.LANDOWNER,   // hardcoded, user can never self-assign a role
+      mustChangePassword: false,
+    },
+    select: {
+      id: true, cnic: true, name: true,
+      email: true, phone: true, role: true, createdAt: true,
+    },
+  });
+}
+
+export async function listGovtActors() {
+  return prisma.user.findMany({
+    where: { role: { in: GOVT_ROLES } },
+    select: {
+      id: true,
+      cnic: true,
+      name: true,
+      email: true,
+      phone: true,
+      role: true,
+      isActive: true,
+      createdAt: true,
+    },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function toggleGovtActorStatus(userId: number, adminId: number) {
+  const user = await prisma.user.findFirst({
+    where: { id: userId, role: { in: GOVT_ROLES } },
+  });
+
+  if (!user) throw new Error("Govt actor not found.");
+
+  return prisma.user.update({
+    where: { id: userId },
+    data: { isActive: !user.isActive },
+    select: { id: true, name: true, isActive: true },
+  });
+}

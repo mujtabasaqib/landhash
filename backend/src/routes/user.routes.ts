@@ -1,0 +1,27 @@
+import { Router } from "express";
+import { Role } from "@prisma/client";
+import { authenticate, authorize } from "../middleware/auth.middleware";
+import {
+  createGovtActorHandler,
+  listGovtActorsHandler,
+  toggleGovtActorStatusHandler,
+  registerLandownerHandler
+} from "../controllers/user.controller";
+
+const router = Router();
+
+router.post("/register", registerLandownerHandler);
+
+// All user management routes require admin
+router.use(authenticate, authorize(Role.ADMIN));
+
+// POST /api/users/govt-actors
+router.post("/govt-actors", createGovtActorHandler);
+
+// GET /api/users/govt-actors
+router.get("/govt-actors", listGovtActorsHandler);
+
+// PATCH /api/users/govt-actors/:id/toggle-status
+router.patch("/govt-actors/:id/toggle-status", toggleGovtActorStatusHandler);
+
+export default router;
