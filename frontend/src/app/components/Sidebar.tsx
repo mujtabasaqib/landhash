@@ -18,6 +18,8 @@ const govtNav: NavItem[] = [
   { label: "Dashboard",   href: "/dashboard",          icon: "▦" },
   { label: "Land Parcels",href: "/land",               icon: "🗺" },
   { label: "Transfers",   href: "/transfers",          icon: "⇄" },
+  { label: "Register",href: "/land/register",               icon: "🗺" },
+  { label: "Verify",href: "/land/verify",               icon: "✓" },
 ];
 
 const landownerNav: NavItem[] = [

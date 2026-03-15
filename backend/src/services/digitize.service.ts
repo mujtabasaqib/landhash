@@ -1,0 +1,186 @@
+import 'dotenv/config'
+import path from 'path';
+import { ethers, Contract } from 'ethers';
+import { PrismaPg } from '@prisma/adapter-pg'
+import { PrismaClient } from '@prisma/client';
+import { HashService } from '../services/hashService';
+const LandRegistryArtifact = require('../../../artifacts/contracts/LandRegistry.sol/LandRegistry.json');
+
+const connectionString = `${process.env.DATABASE_URL}`
+
+const adapter = new PrismaPg({ connectionString })
+const prisma = new PrismaClient({ adapter })
+
+export interface LandRecord {
+  ownerName: string;
+  fatherName: string;
+  cnic: string;
+  khasraNumber: string;
+  khataNumber: string;
+  khewatNumber?: string;
+  mauza: string;
+  tehsil: string;
+  district: string;
+  area: string;
+  areaUnit: string;
+  landUse?: string;
+  latitude?: string;
+  longitude?: string;
+  documentPath: string;
+}
+
+export async function digitizeParcel(input: LandRecord, digitizerId: number) {
+   // 1. Check duplicate
+    const existing = await prisma.landParcel.findUnique({
+        where: { khasraNumber: input.khasraNumber  }
+          });
+    if (existing) throw new Error(`Parcel ${input.khasraNumber} already exists`);
+
+  // 2. Connect to blockchain
+  const provider = new ethers.JsonRpcProvider('http://localhost:8545'); // Hardhat node
+  
+ // const provider = new ethers.JsonRpcProvider('http://127.0.0.1:8546'); // geth node 2
+  const wallet = new ethers.Wallet('0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80', provider);
+
+  //const wallet = new ethers.Wallet(process.env.PRIVATE_KEYY, provider);
+  
+  const contractAddress = '0x5FbDB2315678afecb367f032d93F642f64180aa3';
+  //const contractAddress = '0xdB7d6AB1f17c6b31909aE466702703dAEf9269Cf'; //geth 
+
+  const contractABI = LandRegistryArtifact.abi;
+  const contract = new ethers.Contract(contractAddress, contractABI, wallet);
+  
+  let nonce = await provider.getTransactionCount(wallet.address,"pending");
+
+  let parcelId: number;
+  let docHash: string;
+  let receiptHash: string;
+
+    try {
+      console.log(`Processing ${input.khasraNumber}...`);
+
+      const rec = await prisma.landParcel.findUnique({
+          where: {khasraNumber: input.khasraNumber},
+      })
+
+      if(rec){
+          console.log("Document already processed.");
+          return;
+      }
+      
+      // Hash document
+      let documentHash: string;
+      //fields to include in hash
+
+     const hashPayload = {
+      cnic: input.cnic,
+      khasraNumber: input.khasraNumber,
+      khataNumber: input.khataNumber,
+      khewatNumber: input.khewatNumber,
+      mauza: input.mauza,
+      tehsil: input.tehsil,
+      district: input.district,
+      area: input.area,
+      areaUnit: input.areaUnit,
+      landUse: input.landUse,
+     };
+    
+     documentHash = HashService.hashDocument(Buffer.from(JSON.stringify(hashPayload)));
+     console.log(`Hash: ${documentHash}`);
+    
+     // 4. Store in PostgreSQL first
+      const dbRecord = await storeInDb(input, digitizerId);
+     
+      // 5. Register on blockchain
+      const receipt = await registerOnChain(contract, input, documentHash, nonce);
+      nonce++;
+
+      // 6. Store anchored doc in db
+      await createAnchoredDocument(dbRecord.id, input, receipt, documentHash,hashPayload);
+
+      const recss = await prisma.anchoredDocument.findMany();
+      console.log("anchored docs: ");
+      console.log(recss);
+     
+      parcelId = dbRecord.id;
+      receiptHash = receipt.hash;
+      docHash = documentHash;
+
+      console.log(`✓ Completed ${input.khasraNumber}\n`);
+
+    } catch (error) {
+       console.error(`✗ Failed ${input.khasraNumber}:`, error);
+
+       parcelId = 0;
+       receiptHash = "0xerror";
+       docHash = "0xerror";
+    }
+
+  const total = await contract.totalParcels();
+  console.log("Total parcels:", total.toString());
+  console.log('Digitization complete!');
+
+  await prisma.$disconnect();
+
+  return { parcelId, txHash: receiptHash, docHash };
+}
+
+async function storeInDb(record: LandRecord, digitizedById: number) {
+  const dbRecord = await prisma.landParcel.create({
+    data: {
+      khasraNumber: record.khasraNumber,
+      khataNumber: record.khataNumber,
+      khewatNumber: record.khewatNumber || null,
+      mauza: record.mauza,
+      tehsil: record.tehsil,
+      district: record.district,
+      ownerCnic: record.cnic,         
+      area: parseInt(record.area),
+      areaUnit: record.areaUnit || 'Marla',
+      landUse: record.landUse || null,
+      latitude: record.latitude ? parseFloat(record.latitude) : null,
+      longitude: record.longitude ? parseFloat(record.longitude) : null,
+      status: 'DRAFT',
+      digitizedById: digitizedById
+    }
+  });
+
+  return dbRecord;
+}
+
+async function createAnchoredDocument(
+  parcelId: number,
+  record: LandRecord,
+  receipt: ethers.TransactionReceipt,
+  documentHash: string,
+  hashPayload: object
+) {
+  return await prisma.anchoredDocument.create({
+    data: {
+      parcelId,
+      fileName: path.basename(record.documentPath),
+      filePath: record.documentPath,
+      documentType: 'FARD',
+      sha256Hash: documentHash,
+      hashPayload: hashPayload,
+      ethTxHash: receipt.hash,
+      ethBlockNumber: BigInt(receipt.blockNumber),
+      anchorStatus: 'CONFIRMED',
+      chain: 'ETH',
+      anchoredAt: new Date(),
+    }
+  });
+}
+
+async function registerOnChain(contract: Contract, record: LandRecord, documentHash: string, nonce: number){
+      const tx = await contract.registerParcel(
+        record.khasraNumber,       // string
+        "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",       // address
+        documentHash,              // bytes32
+        { nonce: nonce  }
+      );
+
+      const receipt = await tx.wait();
+      console.log(`✓ Registered on-chain: ${receipt.hash}`);
+      return receipt;
+}
