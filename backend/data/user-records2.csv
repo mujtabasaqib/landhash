@@ -1,0 +1,6 @@
+ownerName,fatherName,cnic,khasraNumber,khataNumber,khewatNumber,mauza,tehsil,district,area,areaUnit,landUse,latitude,longitude,documentPath
+Muhammad Ali,Abdul Rahman,12345-6789012-3,123/456,KH-789,KHW-001,Mauza Alipur,Lahore,Lahore,5000,Marla,AGRICULTURAL,31.5204,74.3587,data/sample-fards/fard-001.pdf
+Fatima Khan,Imran Khan,98765-4321098-7,789/012,KH-345,KHW-002,Mauza Fatimabad,Lahore,Lahore,3000,Marla,RESIDENTIAL,31.5500,74.3200,data/sample-fards/fard-002.pdf
+Ahmad Hassan,Ghulam Hassan,34567-8901234-5,456/789,KH-123,KHW-003,Mauza Chak 10,Sheikhupura,Lahore,2500,Marla,AGRICULTURAL,31.7130,73.9850,data/sample-fards/fard-003.pdf
+Zainab Bibi,Muhammad Yousaf,56789-0123456-7,321/654,KH-456,KHW-004,Mauza Kot Asad,Gujranwala,Gujranwala,4000,Marla,RESIDENTIAL,32.1610,74.1810,data/sample-fards/fard-004.pdf
+Tariq Mahmood,Bashir Mahmood,78901-2345678-9,654/321,KH-678,KHW-005,Mauza Rakh Branch,Faisalabad,Faisalabad,7500,Marla,AGRICULTURAL,31.4180,72.9980,data/sample-fards/fard-005.pdf

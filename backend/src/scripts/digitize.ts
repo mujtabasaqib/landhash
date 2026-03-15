@@ -19,10 +19,15 @@ interface LandRecord {
   cnic: string;
   khasraNumber: string;
   khataNumber: string;
+  khewatNumber?: string;
+  mauza: string;
+  tehsil: string;
+  district: string;
   area: string;
-  landType: string;
-  districtCode: string;
-  tehsilCode: string;
+  areaUnit: string;
+  landUse?: string;
+  latitude?: string;
+  longitude?: string;
   documentPath: string;
 }
 
@@ -86,21 +91,44 @@ async function digitizeLandRecords() {
    //  console.log("Partial record: ")
    //  console.log(partialRecord);
 
-     documentHash = HashService.hashDocument(Buffer.from(JSON.stringify(record)));
+     //fields to include in hash
+
+     const hashPayload = {
+      cnic: record.cnic,
+      khasraNumber: record.khasraNumber,
+      khataNumber: record.khataNumber,
+      khewatNumber: record.khewatNumber,
+      mauza: record.mauza,
+      tehsil: record.tehsil,
+      district: record.district,
+      area: record.area,
+      areaUnit: record.areaUnit,
+      landUse: record.landUse,
+     };
+
+  //     documentHash = HashService.hashDocument(Buffer.from(JSON.stringify(record)));
    //  documentHash1 = HashService.hashDocument(Buffer.from(JSON.stringify(partialRecord)));
     
+     documentHash = HashService.hashDocument(Buffer.from(JSON.stringify(hashPayload)));
      console.log(`Hash: ${documentHash}`);
   //   console.log(`Hash 2: ${documentHash1}`);
     
      // 4. Store in PostgreSQL first
-      const dbRecord = storeInDb(record, documentHash);
+      const dbRecord = await storeInDb(record, documentHash);
 
 //      const recs = await prisma.landParcel.findMany(); // get all rows
 //      console.log(recs);
      
       // 5. Register on blockchain
-      const receipt = registerOnChain(contract, record, documentHash, nonce);
+      const receipt = await registerOnChain(contract, record, documentHash, nonce);
       nonce++;
+
+      // 6. Store anchored doc in db
+      await createAnchoredDocument(dbRecord.id, record, receipt, documentHash,hashPayload);
+
+      const recss = await prisma.anchoredDocument.findMany();
+      console.log("anchored docs: ");
+      console.log(recss);
      
       /*
         // Get parcelId from event
@@ -132,38 +160,50 @@ async function digitizeLandRecords() {
   await prisma.$disconnect();
 }
 
-/*
-// Helper: Generate deterministic wallet from CNIC
-function generateWalletFromCNIC(cnic: string): ethers.Wallet {
-  const hash = ethers.keccak256(ethers.toUtf8Bytes(cnic));
-  return new ethers.Wallet(hash);
+async function storeInDb(record: LandRecord, documentHash: string) {
+  const dbRecord = await prisma.landParcel.create({
+    data: {
+      khasraNumber: record.khasraNumber,
+      khataNumber: record.khataNumber,
+      khewatNumber: record.khewatNumber || null,
+      mauza: record.mauza,
+      tehsil: record.tehsil,
+      district: record.district,
+      ownerCnic: record.cnic,         
+      area: parseInt(record.area),
+      areaUnit: record.areaUnit || 'Marla',
+      landUse: record.landUse || null,
+      latitude: record.latitude ? parseFloat(record.latitude) : null,
+      longitude: record.longitude ? parseFloat(record.longitude) : null,
+      status: 'DRAFT',
+    }
+  });
+
+  return dbRecord;
 }
 
-// Helper: Map land type string to enum
-function getLandTypeEnum(type: string): number {
-  const types: { [key: string]: number } = {
-    'AGRICULTURAL': 0,
-    'RESIDENTIAL': 1,
-    'COMMERCIAL': 2,
-    'INDUSTRIAL': 3
-  };
-  return types[type] || 0;
-}*/
-
-async function storeInDb(record: LandRecord, documentHash: string){
-      const dbRecord = await prisma.landParcel.create({
-        data: {
-          khasraNumber: record.khasraNumber,
-          khataNumber: record.khataNumber,
-        //  ownerAddress: ownerWallet.address,
-          ownerAddress: "0x4f3edf983ac636a65a842ce7c78d9aa706d3b113",
-          ownerCNIC: record.cnic,
-          area: parseInt(record.area),
-          documentHash: documentHash,
-        }
-      });
-
-      return dbRecord;
+async function createAnchoredDocument(
+  parcelId: number,
+  record: LandRecord,
+  receipt: ethers.TransactionReceipt,
+  documentHash: string,
+  hashPayload: object
+) {
+  return await prisma.anchoredDocument.create({
+    data: {
+      parcelId,
+      fileName: path.basename(record.documentPath),
+      filePath: record.documentPath,
+      documentType: 'FARD',
+      sha256Hash: documentHash,
+      hashPayload: hashPayload,
+      ethTxHash: receipt.hash,
+      ethBlockNumber: BigInt(receipt.blockNumber),
+      anchorStatus: 'CONFIRMED',
+      chain: 'ETH',
+      anchoredAt: new Date(),
+    }
+  });
 }
 
 async function registerOnChain(contract: Contract, record: LandRecord, documentHash: string, nonce: number){

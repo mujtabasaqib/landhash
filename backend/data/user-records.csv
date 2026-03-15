@@ -1,3 +1,3 @@
-ownerName,fatherName,cnic,khasraNumber,khataNumber,area,landType,districtCode,tehsilCode,documentPath
-Muhammad Ali,Abdul Rahman,12345-6789012-3,123/456,KH-789,5000,AGRICULTURAL,1,101,data/sample-fards/fard-001.pdf
-Fatima Khan,Imran Khan,98765-4321098-7,789/012,KH-345,3000,RESIDENTIAL,1,101,data/sample-fards/fard-002.pdf
+ownerName,fatherName,cnic,khasraNumber,khataNumber,khewatNumber,mauza,tehsil,district,area,areaUnit,landUse,latitude,longitude,documentPath
+Muhammad Ali,Abdul Rahman,12345-6789012-3,123/456,KH-789,KHW-001,Mauza Alipur,Lahore,Lahore,5000,Marla,AGRICULTURAL,31.5204,74.3587,data/sample-fards/fard-001.pdf
+Fatima Khan,Imran Khan,98765-4321098-7,789/012,KH-345,KHW-002,Mauza Fatimabad,Lahore,Lahore,3000,Marla,RESIDENTIAL,31.5500,74.3200,data/sample-fards/fard-002.pdf

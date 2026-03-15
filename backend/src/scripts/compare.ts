@@ -19,10 +19,15 @@ interface LandRecord {
   cnic: string;
   khasraNumber: string;
   khataNumber: string;
+  khewatNumber?: string;
+  mauza: string;
+  tehsil: string;
+  district: string;
   area: string;
-  landType: string;
-  districtCode: string;
-  tehsilCode: string;
+  areaUnit: string;
+  landUse?: string;
+  latitude?: string;
+  longitude?: string;
   documentPath: string;
 }
 
@@ -30,7 +35,7 @@ async function compareRecords(){
   const records: LandRecord[] = [];
   
   // 1. Read CSV
-  const csvPath = path.join(__dirname, '../../data/user-records.csv');
+  const csvPath = path.join(__dirname, '../../data/user-records2.csv');
   
   await new Promise((resolve, reject) => {
     fs.createReadStream(csvPath)
@@ -61,22 +66,46 @@ async function compareRecords(){
       
       //Hash of user document
       let documentHash: string;
-      documentHash = HashService.hashDocument(Buffer.from(JSON.stringify(record)));
+      //documentHash = HashService.hashDocument(Buffer.from(JSON.stringify(record)));
+      const hashPayload = {
+        cnic: record.cnic,
+        khasraNumber: record.khasraNumber,
+        khataNumber: record.khataNumber,
+        khewatNumber: record.khewatNumber,
+        mauza: record.mauza,
+        tehsil: record.tehsil,
+        district: record.district,
+        area: record.area,
+        areaUnit: record.areaUnit,
+        landUse: record.landUse,
+      };      
+
+      documentHash = HashService.hashDocument(Buffer.from(JSON.stringify(hashPayload)));
 
       // 2. Get record from DB (fast)
-      const dbParcel = await prisma.landParcel.findUnique({
-       where: { khasraNumber: record.khasraNumber  }
+      const parcel = await prisma.landParcel.findUnique({
+        where: { khasraNumber: record.khasraNumber }
       });
 
-      if (!dbParcel) {
+       if (!parcel) {
           console.log("Parcel not found in db");
           continue;
+      }
+
+      //find corresponding anchored doc for parcel and compare with db hash
+      const anchoredDoc = await prisma.anchoredDocument.findFirst({
+        where: { parcelId: parcel.id, documentType: 'FARD' }
+      });
+
+      if (!anchoredDoc) {
+          console.log("Anchored Doc not found in db");
+          continue;
+      }
+
+      if (documentHash !== anchoredDoc.sha256Hash) {
+        console.log("Hashes dont match on db");
       } else {
-          if (documentHash !== dbParcel.documentHash) {
-           console.log("Hashes dont match on db");
-          } else {
-            console.log("Hashes match on db");
-          }
+        console.log("Hashes match on db");
       }
 
       //Compare with on chainhash
