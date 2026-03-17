@@ -17,6 +17,7 @@ interface VerifyByKhasraResult {
   storedHash: string;
   anchoredAt: Date;
   txHash: string;
+  btcTx: string;
 }
 
 interface LandownerVerifyForm {
@@ -141,8 +142,9 @@ export default function LandVerifyPage() {
                       <div style={{ marginTop: "0.75rem", fontSize: "0.78rem", lineHeight: "1.8", fontFamily: "var(--font-mono)", wordBreak: "break-all" }}>
       <div><strong>Computed Hash:</strong> {khasraResult.computedHash}</div>
       <div><strong>Stored Hash:</strong>   {khasraResult.storedHash}</div>
-      <div><strong>Tx Hash:</strong>       {khasraResult.txHash}</div>
+      <div><strong>ETH Tx Hash:</strong>       {khasraResult.txHash}</div>
       <div><strong>Anchored At:</strong>   {new Date(khasraResult.anchoredAt).toLocaleString()}</div>
+      <div><strong>BTC TX:</strong>   {khasraResult.btcTx}</div> 
     </div>
                     </div>
                   )}
@@ -215,8 +217,9 @@ export default function LandVerifyPage() {
                       <div style={{ marginTop: "0.75rem", fontSize: "0.78rem", lineHeight: "1.8", fontFamily: "var(--font-mono)", wordBreak: "break-all" }}>
       <div><strong>Computed Hash:</strong> {verifyResult.computedHash}</div>
       <div><strong>Stored Hash:</strong>   {verifyResult.storedHash}</div>
-      <div><strong>Tx Hash:</strong>       {verifyResult.txHash}</div>
+      <div><strong>ETH Tx Hash:</strong>       {verifyResult.txHash}</div>
       <div><strong>Anchored At:</strong>   {new Date(verifyResult.anchoredAt).toLocaleString()}</div>
+      <div><strong>BTC TX:</strong>   {verifyResult.btcTx}</div>
     </div>  
                     </div>
                   )}

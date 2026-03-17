@@ -32,6 +32,7 @@ export async function verifyParcel(khasraNumber: string, input?: LandRecord){
   let storedHash: string;
   let anchoredAt: Date | null;
   let txHash: string | null;
+  let btcTx: string | null;
 
     try {      
       //Hash of user document
@@ -102,6 +103,7 @@ export async function verifyParcel(khasraNumber: string, input?: LandRecord){
       storedHash = anchoredDoc.sha256Hash;
       anchoredAt = anchoredDoc.anchoredAt;
       txHash = anchoredDoc.ethTxHash;
+      btcTx = anchoredDoc.btcTxId;
 
     } catch(error){
       console.error(`✗ Failed ${khasraNumber}:`, error);
@@ -110,12 +112,13 @@ export async function verifyParcel(khasraNumber: string, input?: LandRecord){
       storedHash = "0x0000";
       anchoredAt = null;
       txHash = null;
+      btcTx = null;
     }
 
    const total = await contract.totalParcels();
     console.log("Total parcels:", total.toString());
 
-   await prisma.$disconnect();
+   //await prisma.$disconnect();
 
     return {
     match,
@@ -123,6 +126,7 @@ export async function verifyParcel(khasraNumber: string, input?: LandRecord){
     storedHash,
     anchoredAt,
     txHash,
+    btcTx
   };
 
 }

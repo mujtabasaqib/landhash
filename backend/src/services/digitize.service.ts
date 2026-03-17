@@ -5,6 +5,7 @@ import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '@prisma/client';
 import { HashService } from '../services/hashService';
 const LandRegistryArtifact = require('../../../artifacts/contracts/LandRegistry.sol/LandRegistry.json');
+import { anchorHash } from '../scripts/bitAnchor';
 
 const connectionString = `${process.env.DATABASE_URL}`
 
@@ -30,6 +31,12 @@ export interface LandRecord {
 }
 
 export async function digitizeParcel(input: LandRecord, digitizerId: number) {
+
+  //if / else condition to toggle this import for an opt of digitizing with btc or not 
+  //btc import
+  //const {anchorHash} = await import('../scripts/bitAnchor');
+  const PRIVATE_KEY = process.env.BTC_PRIVATE_KEY!;
+
    // 1. Check duplicate
     const existing = await prisma.landParcel.findUnique({
         where: { khasraNumber: input.khasraNumber  }
@@ -55,6 +62,8 @@ export async function digitizeParcel(input: LandRecord, digitizerId: number) {
   let parcelId: number;
   let docHash: string;
   let receiptHash: string;
+  let btcTx: string;
+  let btcResultHash: string;
 
     try {
       console.log(`Processing ${input.khasraNumber}...`);
@@ -95,8 +104,14 @@ export async function digitizeParcel(input: LandRecord, digitizerId: number) {
       const receipt = await registerOnChain(contract, input, documentHash, nonce);
       nonce++;
 
+      //btc hash store
+      const btcHash = await anchorHash(Buffer.from(JSON.stringify(hashPayload)),PRIVATE_KEY).catch(err => {
+        console.error(err);
+        return undefined;
+      });
+
       // 6. Store anchored doc in db
-      await createAnchoredDocument(dbRecord.id, input, receipt, documentHash,hashPayload);
+      await createAnchoredDocument(dbRecord.id, input, receipt, documentHash,hashPayload, btcHash);
 
       const recss = await prisma.anchoredDocument.findMany();
       console.log("anchored docs: ");
@@ -105,6 +120,8 @@ export async function digitizeParcel(input: LandRecord, digitizerId: number) {
       parcelId = dbRecord.id;
       receiptHash = receipt.hash;
       docHash = documentHash;
+      btcTx = btcHash?.txid!;
+      btcResultHash = btcHash?.hash!;
 
       console.log(`✓ Completed ${input.khasraNumber}\n`);
 
@@ -114,15 +131,17 @@ export async function digitizeParcel(input: LandRecord, digitizerId: number) {
        parcelId = 0;
        receiptHash = "0xerror";
        docHash = "0xerror";
+       btcTx = "0xerror";
+       btcResultHash = "0xerror";
     }
 
   const total = await contract.totalParcels();
   console.log("Total parcels:", total.toString());
   console.log('Digitization complete!');
 
-  await prisma.$disconnect();
+  //await prisma.$disconnect();
 
-  return { parcelId, txHash: receiptHash, docHash };
+  return { parcelId, txHash: receiptHash, docHash, btcTx, btcResultHash };
 }
 
 async function storeInDb(record: LandRecord, digitizedById: number) {
@@ -153,7 +172,8 @@ async function createAnchoredDocument(
   record: LandRecord,
   receipt: ethers.TransactionReceipt,
   documentHash: string,
-  hashPayload: object
+  hashPayload: object,
+  btcHash: {txid: string; hash: string} | undefined
 ) {
   return await prisma.anchoredDocument.create({
     data: {
@@ -164,9 +184,10 @@ async function createAnchoredDocument(
       sha256Hash: documentHash,
       hashPayload: hashPayload,
       ethTxHash: receipt.hash,
+      btcTxId: btcHash?.txid ?? null,
       ethBlockNumber: BigInt(receipt.blockNumber),
       anchorStatus: 'CONFIRMED',
-      chain: 'ETH',
+      chain: btcHash?.txid ? 'BOTH' : 'ETH',
       anchoredAt: new Date(),
     }
   });

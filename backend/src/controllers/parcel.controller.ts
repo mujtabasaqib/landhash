@@ -14,12 +14,18 @@ export async function digitize(req: AuthRequest, res: Response) {
     }
 
    const result = await digitizeParcel(input, digitizerId);
+   
+   if (!result?.btcTx || !result?.btcResultHash) {
+     console.log("No BTC Tx");
+   }
 
    return res.status(201).json({
       message: 'Parcel digitized successfully',
       parcelId: result?.parcelId,
       txHash: result?.txHash,
       documentHash: result?.docHash,
+     // btcTx: result?.btcTx,
+    //  btcHash: result?.btcResultHash,
     });
   } catch (err: any) {
     res.status(400).json({ message: err.message });
@@ -41,6 +47,7 @@ export async function verify(req: AuthRequest, res: Response) {
       storedHash: result?.storedHash,
       anchoredAt: result?.anchoredAt,
       txHash: result?.txHash,
+      btcTx: result?.btcTx,
     });
   } catch (err: any) {
     res.status(400).json({ message: err.message });
