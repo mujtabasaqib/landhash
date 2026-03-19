@@ -5,12 +5,16 @@ import {
   createGovtActorHandler,
   listGovtActorsHandler,
   toggleGovtActorStatusHandler,
-  registerLandownerHandler
+  registerLandownerHandler,
+  listParcelsForOwnerHandler,
+  listParcelsForGovtActorHandler
 } from "../controllers/user.controller";
 
 const router = Router();
 
 router.post("/register", registerLandownerHandler);
+router.get("/my-parcels", authenticate, listParcelsForOwnerHandler);
+router.get("/parcels", authenticate, listParcelsForGovtActorHandler);
 
 // All user management routes require admin
 router.use(authenticate, authorize(Role.ADMIN));

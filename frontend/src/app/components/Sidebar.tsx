@@ -11,7 +11,7 @@ interface NavItem {
 
 const adminNav: NavItem[] = [
   { label: "Overview",     href: "/admin",              icon: "▦" },
-  { label: "Govt Actors",  href: "/admin/govt-actors",  icon: "👤" },
+//  { label: "Govt Actors",  href: "/govt-actors",  icon: "👤" },
 ];
 
 const govtNav: NavItem[] = [

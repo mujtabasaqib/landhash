@@ -115,8 +115,8 @@ export async function verifyParcel(khasraNumber: string, input?: LandRecord){
       btcTx = null;
     }
 
-   const total = await contract.totalParcels();
-    console.log("Total parcels:", total.toString());
+//   const total = await contract.totalParcels();
+//    console.log("Total parcels:", total.toString());
 
    //await prisma.$disconnect();
 

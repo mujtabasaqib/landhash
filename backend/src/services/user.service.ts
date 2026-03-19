@@ -104,7 +104,7 @@ export async function registerLandowner(input: RegisterLandownerInput) {
 
   const hashed = await bcrypt.hash(input.password, SALT_ROUNDS);
 
-  return prisma.user.create({
+  const user = await prisma.user.create({
     data: {
       cnic: input.cnic,
       name: input.name,
@@ -120,6 +120,19 @@ export async function registerLandowner(input: RegisterLandownerInput) {
       email: true, phone: true, role: true, createdAt: true,
     },
   });
+
+  //landparcels linked 
+  await prisma.landParcel.updateMany({
+  where: {
+    ownerCnic: user.cnic,
+    ownerId: null          
+  },
+  data: {
+    ownerId: user.id
+  }
+});
+
+  return user;
 }
 
 export async function listGovtActors() {
@@ -151,4 +164,31 @@ export async function toggleGovtActorStatus(userId: number, adminId: number) {
     data: { isActive: !user.isActive },
     select: { id: true, name: true, isActive: true },
   });
+}
+
+export async function listParcelsForOwner(userId: number){
+  const myParcels = await prisma.landParcel.findMany({
+  where: { ownerId: userId }
+});
+ return myParcels
+}
+
+export async function listParcelsForGovtActor(userId: number){
+  const myParcels = await prisma.landParcel.findMany({
+  where: { digitizedById: userId },
+  include: {
+      anchoredDocs: {
+        where: { documentType: 'FARD' },
+        take: 1 
+      }
+    }
+});
+ return myParcels.map(parcel => ({
+    ...parcel,
+    anchoredDocs: parcel.anchoredDocs.map(doc => ({
+      ...doc,
+      ethBlockNumber: doc.ethBlockNumber?.toString() ?? null,
+      btcBlockHeight: doc.btcBlockHeight?.toString() ?? null,
+    }))
+  }));
 }

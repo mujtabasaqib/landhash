@@ -80,3 +80,24 @@ export async function toggleGovtActorStatusHandler(
     res.status(400).json({ message: err.message });
   }
 }
+
+export async function listParcelsForOwnerHandler(req: AuthRequest, res: Response){
+    try {  
+    const userId = req.user!.userId;
+    const parcels = await userService.listParcelsForOwner(userId);
+    res.status(200).json({ parcels });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch parcels" });
+  }
+}
+
+export async function listParcelsForGovtActorHandler(req: AuthRequest, res: Response){
+    try {  
+    const userId = req.user!.userId;
+    const parcels = await userService.listParcelsForGovtActor(userId);
+    res.status(200).json({ parcels });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Failed to fetch parcels" });
+  }
+}
