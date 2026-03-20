@@ -80,6 +80,10 @@ export default function LandPage() {
     finally { setFetching(false); }
   }
 
+  const handleGeneratePDF = (parcelId: string) => {
+    window.open(`http://localhost:4000/api/users/my-parcels/${parcelId}/pdf`, "_blank");
+  };
+
   return (
     <div className="layout">
       <Sidebar />
@@ -173,6 +177,12 @@ export default function LandPage() {
                             onClick={() => setSelected(p)}
                           >
                             Details
+                          </button>
+                          <button
+                            className="btn-sm btn-outline"
+                            onClick={() => handleGeneratePDF(p.id.toString())}
+                          >
+                            Generated PDF
                           </button>
                         </td>
                       </tr>

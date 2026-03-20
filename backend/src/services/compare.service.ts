@@ -130,3 +130,86 @@ export async function verifyParcel(khasraNumber: string, input?: LandRecord){
   };
 
 }
+
+export async function verifyHash(hash: string){
+    let match: boolean;
+    match = true;
+  
+   const anchoredDoc = await prisma.anchoredDocument.findFirst({
+     where: {sha256Hash: hash}
+    });
+
+  if(!anchoredDoc){
+     console.log("Anchored Doc not found in db");
+     return;
+  }
+
+  const parcel = await prisma.landParcel.findUnique({
+        where: { id: anchoredDoc.parcelId }
+      });
+
+  if(!parcel){
+     console.log("Parcel not found in db");
+     return;
+  }
+
+  //recomputing hash
+   const hashPayload = {
+        cnic: parcel.ownerCnic,
+        khasraNumber: parcel.khasraNumber,
+        khataNumber: parcel.khataNumber,
+        khewatNumber: parcel.khewatNumber,
+        mauza: parcel.mauza,
+        tehsil: parcel.tehsil,
+        district: parcel.district,
+        area: parcel.area,
+        areaUnit: parcel.areaUnit,
+        landUse: parcel.landUse,
+      };      
+
+   const computedHash = HashService.hashDocument(Buffer.from(JSON.stringify(hashPayload)));
+
+   if (computedHash !== hash) {
+        console.log("Hashes dont match on db");
+        match = false;
+      } else {
+        console.log("Hashes match on db");
+        match = true;
+      }
+
+      /*
+      //Compare with on chainhash
+      const onChainParcel = await contract.getParcelByKhasra(khasraNumber);
+
+      if(!onChainParcel){
+          console.log("Parcel not found on chain");
+          input;
+      }
+
+      console.log("on chain: ");
+      console.log(onChainParcel);
+
+      if(hash !== onChainParcel.initialDocHash){
+          console.log("x Not Verified, hashes dont match on chain");
+          input;
+          match = false;
+      } else {
+          console.log("Verified on chain document hashes match");
+          match = true;
+      }*/
+
+    return {
+      match,
+     ownerCnic: parcel.ownerCnic, 
+     khasraNumber: parcel.khasraNumber, 
+     khataNumber: parcel.khataNumber,
+      khewatNumber: parcel.khewatNumber,
+      mauza: parcel.mauza,
+      tehsil: parcel.tehsil,
+        district: parcel.district,
+        area: parcel.area,
+        areaUnit: parcel.areaUnit,
+        landUse: parcel.landUse,
+    }
+
+}

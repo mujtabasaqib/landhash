@@ -1,7 +1,8 @@
-import { Response } from "express";
+import { response, Response } from "express";
 import { Role } from "@prisma/client";
 import { AuthRequest } from "../types";
 import * as userService from "../services/user.service";
+import { generateParcelPdf } from "../services/pdfService";
 
 export async function createGovtActorHandler(req: AuthRequest, res: Response) {
   try {
@@ -99,5 +100,15 @@ export async function listParcelsForGovtActorHandler(req: AuthRequest, res: Resp
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Failed to fetch parcels" });
+  }
+}
+
+export async function generatePdf(req: AuthRequest, res: Response){
+  try {
+  const { id } = req.params;
+  await generateParcelPdf(Number(id), res);
+  } catch(error) {
+    console.log(error);
+    res.status(500).json({ message: "Failed to generate pdf" });
   }
 }

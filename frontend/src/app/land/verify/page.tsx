@@ -39,7 +39,7 @@ const emptyVerifyForm: LandownerVerifyForm = {
   area: "", areaUnit: "Marla", landUse: "",
 };
 
-export default function LandVerifyPage() {
+export default async function LandVerifyPage() {
   const { token, user } = useAuth();
   const isLandowner = user?.role === "LANDOWNER";
 

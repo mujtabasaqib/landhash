@@ -1,7 +1,7 @@
 import { Response } from "express";
 import { AuthRequest } from "../types";
 import { digitizeParcel, LandRecord } from "../services/digitize.service";
-import { verifyParcel } from "../services/compare.service";
+import { verifyParcel, verifyHash } from "../services/compare.service";
 
 export async function digitize(req: AuthRequest, res: Response) {
   try {
@@ -51,5 +51,36 @@ export async function verify(req: AuthRequest, res: Response) {
     });
   } catch (err: any) {
     res.status(400).json({ message: err.message });
+  }
+}
+
+
+export async function verifyByHash(req: AuthRequest, res: Response){
+   res.redirect(`http://192.168.100.16:3000/land/verify/${req.params.hash}`);
+}
+
+export async function verifyByHashData(req: AuthRequest, res: Response){
+  try {
+
+    const { hash } = req.params;
+    const result = await verifyHash(hash.toString());
+
+    return res.status(200).json({
+      verified: result?.match,
+      ownerCnic: result?.ownerCnic, 
+     khasraNumber: result?.khasraNumber, 
+     khataNumber: result?.khataNumber,
+      khewatNumber: result?.khewatNumber,
+      mauza: result?.mauza,
+      tehsil: result?.tehsil,
+        district: result?.district,
+        area: result?.area,
+        areaUnit: result?.areaUnit,
+        landUse: result?.landUse,
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(400).json({ message: "Failed to verify" });
   }
 }
