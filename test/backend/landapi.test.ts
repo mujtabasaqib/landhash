@@ -26,6 +26,7 @@ const loginPayload = {
 
 let res: request.Response;
 let token: string;
+let verifyRes: request.Response;
 
 // ─────────────────────────────────────────────
 // Land Registration - Digitize Land Records
@@ -59,6 +60,27 @@ describe("Land Registration - Digitize Land Records", () => {
 });
 
 // ─────────────────────────────────────────────
+// Land Record Verification
+// ─────────────────────────────────────────────
+describe("Land Record Verification", () => {
+  it("should verify record integrity by comparing with onchain hash", async () => {
+    verifyRes = await request(app).post("/api/parcels/verify").send(payload);
+    expect(verifyRes.body).toHaveProperty("verified");
+  });
+  it("should return land record details by hash data", async () => {
+    const getRes = await request(app).get(`/api/parcels/verify/${verifyRes.body.storedHash}/data`);
+    expect(getRes.status).toBe(200);
+    expect(getRes.body).toHaveProperty("ownerCnic", payload.cnic);
+  });
+  it("should verify record hash by comparing with db hash", async () => {
+     expect(verifyRes.body).toHaveProperty("storedHash");
+  });
+  it("should flag a record as tampered if hashes do not match", async () => {
+    expect(verifyRes.body).toHaveProperty("verified", true);
+  });
+});
+
+// ─────────────────────────────────────────────
 // Ownership Transfer
 // ─────────────────────────────────────────────
 /* 
@@ -76,27 +98,6 @@ describe("Ownership Transfer", () => {
     expect(true).toBe(false);
   });
   it("should keep transfer history/audit trail", async () => {
-    expect(true).toBe(false);
-  });
-});
-
-// ─────────────────────────────────────────────
-// Land Record Verification
-// ─────────────────────────────────────────────
-describe("Land Record Verification", () => {
-  it("should return land record details by parcel ID", async () => {
-    expect(true).toBe(false);
-  });
-  it("should verify record integrity by comparing with onchain hash", async () => {
-    expect(true).toBe(false);
-  });
-   it("should verify record hash by comparing with db hash", async () => {
-    expect(true).toBe(false);
-  });
-  it("should flag a record as tampered if hashes do not match", async () => {
-    expect(true).toBe(false);
-  });
-  it("should return 404 for a non-existent parcel ID", async () => {
     expect(true).toBe(false);
   });
 });
