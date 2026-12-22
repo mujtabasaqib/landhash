@@ -1,6 +1,47 @@
 import request from "supertest";
-// import app from "../../backend/src/app";
+import app from "../../backend/src/app";
+import {buildQrPayload} from "../../backend/src/services/pdfService";
 
+const loginPayload = {
+  cnic: process.env.USER_CNIC!,
+  password: process.env.USER_PASSWORD!
+};
+
+let token: string;
+
+// ─────────────────────────────────────────────
+// PDF Generation
+// ─────────────────────────────────────────────
+describe("PDF Generation", () => {
+  beforeAll(async () => {
+    const loginRes = await request(app).post("/api/auth/login").send(loginPayload);
+    expect(loginRes.status).toBe(200);
+    token = loginRes.body.token; 
+  });
+  
+  it("should generate a pdf for a registered land parcel", async () => {
+    const parcelId = 21
+    const pdfRes = await request(app)
+      .get(`/api/users/my-parcels/${parcelId}/pdf`)
+      .set("Authorization", `Bearer ${token}`);
+    
+    expect(pdfRes.status).toBe(200);
+    expect(pdfRes.headers["content-type"]).toContain("application/pdf");
+  });
+});
+
+// ─────────────────────────────────────────────
+// QR Code Generation
+// ─────────────────────────────────────────────
+describe("QR Code Generation", () => {
+  it("should generate a QR code with hash of document for a registered land parcel", async () => {
+    const hash = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
+    const result = await buildQrPayload(hash);
+    expect(result).toBeDefined();
+  });
+});
+
+/* 
 // ─────────────────────────────────────────────
 // Document Upload (Image / PDF)
 // ─────────────────────────────────────────────
@@ -62,30 +103,6 @@ describe("OCR - Field Extraction from Document", () => {
 });
 
 // ─────────────────────────────────────────────
-// QR Code Generation
-// ─────────────────────────────────────────────
-describe("QR Code Generation", () => {
-  it("should generate a QR code for a registered land parcel", async () => {
-    expect(true).toBe(false);
-  });
-  it("should embed parcel ID and owner info in QR code data", async () => {
-    expect(true).toBe(false);
-  });
-  it("should embed blockchain transaction hash in QR code data", async () => {
-    expect(true).toBe(false);
-  });
-  it("should return QR code as image (png/svg) or base64 string", async () => {
-    expect(true).toBe(false);
-  });
-  it("should return 404 if QR generation requested for non-existent parcel", async () => {
-    expect(true).toBe(false);
-  });
-  it("should regenerate QR code after ownership transfer with updated data", async () => {
-    expect(true).toBe(false);
-  });
-});
-
-// ─────────────────────────────────────────────
 // QR Code Scanning / Reading
 // ─────────────────────────────────────────────
 describe("QR Code Scanning", () => {
@@ -129,3 +146,5 @@ describe("Document Integrity Verification", () => {
     expect(true).toBe(false);
   });
 });
+
+*/

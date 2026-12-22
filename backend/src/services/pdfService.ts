@@ -48,8 +48,7 @@ export async function generateParcelPdf(parcelId: number, res: Response) {
    }
  
     //document hash in qr code url
-     const verifyUrl = `${process.env.BASE_URL}/verify/${anchoredDoc.sha256Hash}`;
-     const qrBuffer = await QRCode.toBuffer(verifyUrl, { width: 120, margin: 1 });
+     const qrBuffer = await buildQrPayload(anchoredDoc.sha256Hash);
 
       const doc = new PDFDocument({ margin: 50, size: 'A4' });
 
@@ -149,4 +148,10 @@ export async function generateParcelPdf(parcelId: number, res: Response) {
       );
 
     doc.end();
+}
+
+export async function buildQrPayload(hash: string) {
+  const verifyUrl = `${process.env.BASE_URL}/verify/${hash}`;
+  const qrBuffer = await QRCode.toBuffer(verifyUrl, { width: 120, margin: 1 });
+  return qrBuffer; 
 }
