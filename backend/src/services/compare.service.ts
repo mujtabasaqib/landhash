@@ -49,16 +49,16 @@ export async function verifyParcel(khasraNumber: string, input?: LandRecord){
       }
 
       const hashPayload = {
-        cnic: parcel.ownerCnic || input?.cnic,
-        khasraNumber: parcel.khasraNumber || input?.khasraNumber,
-        khataNumber: parcel.khataNumber || input?.khataNumber,
-        khewatNumber: parcel.khewatNumber || input?.khewatNumber,
-        mauza: parcel.mauza || input?.mauza,
-        tehsil: parcel.tehsil || input?.tehsil,
-        district: parcel.district || input?.district,
-        area: parcel.area || input?.area,
-        areaUnit: parcel.areaUnit || input?.areaUnit,
-        landUse: parcel.landUse || input?.landUse,
+        cnic: input?.cnic || parcel.ownerCnic,
+        khasraNumber: input?.khasraNumber || parcel.khasraNumber,
+        khataNumber: input?.khataNumber || parcel.khataNumber,
+        khewatNumber: input?.khewatNumber || parcel.khewatNumber,
+        mauza: input?.mauza || parcel.mauza,
+        tehsil: input?.tehsil || parcel.tehsil,
+        district: input?.district || parcel.district,
+        area: input?.area || parcel.area,
+        areaUnit: input?.areaUnit || parcel.areaUnit,
+        landUse: input?.landUse || parcel.landUse,
       };      
 
       documentHash = HashService.hashDocument(Buffer.from(JSON.stringify(hashPayload)));

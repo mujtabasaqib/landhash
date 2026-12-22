@@ -21,7 +21,7 @@ interface VerifyByKhasraResult {
 }
 
 interface LandownerVerifyForm {
-  ownerCnic: string;
+  cnic: string;
   khasraNumber: string;
   khataNumber: string;
   khewatNumber: string;
@@ -34,12 +34,12 @@ interface LandownerVerifyForm {
 }
 
 const emptyVerifyForm: LandownerVerifyForm = {
-  ownerCnic: "", khasraNumber: "", khataNumber: "", khewatNumber: "",
+  cnic: "", khasraNumber: "", khataNumber: "", khewatNumber: "",
   mauza: "", tehsil: "", district: "",
   area: "", areaUnit: "Marla", landUse: "",
 };
 
-export default async function LandVerifyPage() {
+export default function LandVerifyPage() {
   const { token, user } = useAuth();
   const isLandowner = user?.role === "LANDOWNER";
 
@@ -65,8 +65,8 @@ export default async function LandVerifyPage() {
     try {
       const data = await apiFetch(`/parcels/verify?khasraNumber=${encodeURIComponent(khasra)}`, {}, token);
       setKhasraResult(data);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -82,8 +82,8 @@ export default async function LandVerifyPage() {
         body: JSON.stringify(form),
       }, token);
       setVerifyResult(data);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -158,7 +158,7 @@ export default async function LandVerifyPage() {
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 1rem" }}>
                       <div className="form-group">
                         <label>Owner CNIC</label>
-                        <input name="ownerCnic" placeholder="XXXXX-XXXXXXX-X" value={form.ownerCnic} onChange={handleChange} required />
+                        <input name="cnic" placeholder="XXXXX-XXXXXXX-X" value={form.cnic} onChange={handleChange} required />
                       </div>
                       <div className="form-group">
                         <label>Khasra Number</label>
