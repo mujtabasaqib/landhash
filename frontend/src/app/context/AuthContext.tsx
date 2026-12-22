@@ -71,9 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   function logout() {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    setToken(null);
-    setUser(null);
-    router.push("/login");
+    window.location.replace("/"); 
   }
 
   function redirectByRole(role: Role) {
