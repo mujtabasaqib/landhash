@@ -24,6 +24,11 @@ const loginPayload = {
   password: process.env.GOVT_ACTOR_PASSWORD!
 };
 
+const userLoginPayload = {
+  cnic: process.env.USER_CNIC!,
+  password: process.env.USER_PASSWORD!
+};
+
 let res: request.Response;
 let token: string;
 let verifyRes: request.Response;
@@ -81,6 +86,26 @@ describe("Land Record Verification", () => {
 });
 
 // ─────────────────────────────────────────────
+// Role Based Access Control
+// ─────────────────────────────────────────────
+describe("Role Based Access Control", () => {
+  beforeAll(async () => {
+    const loginRes = await request(app).post("/api/auth/login").send(userLoginPayload);
+    expect(loginRes.status).toBe(200);
+    token = loginRes.body.token; 
+  });
+  
+  it("should reject a regular user from registering a parcel", async () => {
+    res = await request(app)
+        .post("/api/parcels/register")        
+        .set("Authorization", `Bearer ${token}`)
+        .send(payload);
+    
+      expect(res.status).toBe(403);
+  });
+});
+
+// ─────────────────────────────────────────────
 // Ownership Transfer
 // ─────────────────────────────────────────────
 /* 
@@ -98,27 +123,6 @@ describe("Ownership Transfer", () => {
     expect(true).toBe(false);
   });
   it("should keep transfer history/audit trail", async () => {
-    expect(true).toBe(false);
-  });
-});
-
-// ─────────────────────────────────────────────
-// Role Based Access Control
-// ─────────────────────────────────────────────
-describe("Role Based Access Control", () => {
-  it("should allow admin to register a new land parcel", async () => {
-    expect(true).toBe(false);
-  });
-  it("should allow government official to approve transfer", async () => {
-    expect(true).toBe(false);
-  });
-  it("should reject a regular user from registering a parcel", async () => {
-    expect(true).toBe(false);
-  });
-  it("should reject unauthenticated request on protected routes", async () => {
-    expect(true).toBe(false);
-  });
-  it("should return 403 when user accesses a route above their role", async () => {
     expect(true).toBe(false);
   });
 });
