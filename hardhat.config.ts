@@ -23,5 +23,8 @@ export default defineConfig({
           chainId: 1337,
           accounts: [process.env.PRIVATE_KEYY],
       },
-  }
+  },
+  paths: {
+      tests: { mocha: "./test/contracts" },
+  },
 });

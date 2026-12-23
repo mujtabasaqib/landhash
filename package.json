@@ -5,7 +5,10 @@
   "main": "index.js",
   "scripts": {
     "test:app": "jest",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test:backend": "jest test/backend/",
+    "test:frontend": "jest test/frontend/",
+    "test:contracts": "hardhat test mocha",
+    "test": "jest && hardhat test mocha"
   },
   "keywords": [],
   "author": "",
@@ -14,15 +17,20 @@
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^3.0.2",
     "@types/jest": "^30.0.0",
+    "@types/mocha": "^10.0.10",
     "@types/node": "^22.19.7",
     "@types/supertest": "^7.2.0",
+    "chai": "^6.3.0",
+    "ethers": "^6.18.0",
     "hardhat": "^3.1.5",
     "jest": "^30.2.0",
+    "mocha": "^12.0.3",
     "supertest": "^7.2.2",
     "ts-jest": "^29.4.6",
     "typescript": "~5.8.0"
   },
   "dependencies": {
+    "@openzeppelin/contracts": "^5.6.1",
     "dotenv": "^17.3.1"
   }
 }
