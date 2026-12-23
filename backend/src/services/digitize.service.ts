@@ -28,14 +28,15 @@ export interface LandRecord {
   latitude?: string;
   longitude?: string;
   documentPath: string;
+  chain: string;
 }
 
 export async function digitizeParcel(input: LandRecord, digitizerId: number) {
 
-  //if / else condition to toggle this import for an opt of digitizing with btc or not 
   //btc import
   //const {anchorHash} = await import('../scripts/bitAnchor');
   const PRIVATE_KEY = process.env.BTC_PRIVATE_KEY!;
+  let btcHash;
 
    // 1. Check duplicate
     const existing = await prisma.landParcel.findUnique({
@@ -105,17 +106,21 @@ export async function digitizeParcel(input: LandRecord, digitizerId: number) {
       nonce++;
 
       //btc hash store
-      const btcHash = await anchorHash(Buffer.from(JSON.stringify(hashPayload)),PRIVATE_KEY).catch(err => {
-        console.error(err);
-        return undefined;
-      });
+      if (input.chain == "BOTH") {
+        btcHash = await anchorHash(Buffer.from(JSON.stringify(hashPayload)),PRIVATE_KEY).catch(err => {
+         console.error(err);
+          return undefined;
+        }); 
+      } else {
+        btcHash = {txid: "undefined", hash: "undefined"};
+      } 
 
       // 6. Store anchored doc in db
       await createAnchoredDocument(dbRecord.id, input, receipt, documentHash,hashPayload, btcHash);
 
-      const recss = await prisma.anchoredDocument.findMany();
-      console.log("anchored docs: ");
-      console.log(recss);
+     // const recss = await prisma.anchoredDocument.findMany();
+     //  console.log("anchored docs: ");
+     // console.log(recss);
      
       parcelId = dbRecord.id;
       receiptHash = receipt.hash;
@@ -196,7 +201,7 @@ async function createAnchoredDocument(
 async function registerOnChain(contract: Contract, record: LandRecord, documentHash: string, nonce: number){
       const tx = await contract.registerParcel(
         record.khasraNumber,       // string
-        "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",       // address
+        "0xbcd4042de499d14e55001ccbb24a551f3b954096",       // address
         documentHash,              // bytes32
         { nonce: nonce  }
       );

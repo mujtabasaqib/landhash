@@ -12,7 +12,7 @@ const API_ENDPOINTS: Record<Network, string[]> = {
   ],
  };
 
-const NETWORK: Network = 'testnet3';
+const NETWORK: Network = 'testnet4';
 
 const rateLimitedUntil: Record<string, number> = {};
 

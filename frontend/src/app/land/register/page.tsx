@@ -20,13 +20,14 @@ interface LandParcelForm {
   latitude: string;
   longitude: string;
   documentPath: string;
+  chain: string;
 }
 
 const emptyForm: LandParcelForm = {
   ownerName: "",fatherName: "", cnic: "",khasraNumber: "", khataNumber: "", khewatNumber: "",
   mauza: "", tehsil: "", district: "",
   area: "", areaUnit: "Marla", landUse: "",
-  latitude: "", longitude: "", documentPath: "",
+  latitude: "", longitude: "", documentPath: "", chain: "",
 };
 
 export default function LandRegisterPage() {
@@ -51,8 +52,8 @@ export default function LandRegisterPage() {
       }, token);
       setSuccess("Land parcel registered successfully.");
       setForm(emptyForm);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -140,6 +141,14 @@ export default function LandRegisterPage() {
                   <div className="form-group">
                     <label>Document Path</label>
                     <input name="documentPath" placeholder="fards/001.pdf" value={form.documentPath} onChange={handleChange} />
+                  </div>
+                  <div className="form-group">
+                    <label>Chain</label>
+                    <select name="chain" value={form.chain} onChange={handleChange}
+                      style={{ width: "100%", padding: "0.65rem 0.85rem", border: "1px solid var(--gray-300)", borderRadius: "var(--radius)", fontFamily: "var(--font-body)", fontSize: "0.9rem", background: "var(--white)", color: "var(--green-900)", outline: "none" }}>
+                      <option value="ETH">ETH</option>
+                      <option value="BOTH">BTC and ETH</option>
+                    </select>
                   </div>
                 </div>
 

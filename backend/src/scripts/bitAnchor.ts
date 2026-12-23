@@ -2,9 +2,8 @@
 //import { script as bscript  } from 'bitcoinjs-lib';
 //import ECPairFactory from 'ecpair';
 //import * as ecc from 'tiny-secp256k1';
-import { hashDocument, getUTXOs, broadcastTransaction } from './bitUtils';
 import 'dotenv/config';
-
+import { hashDocument, getUTXOs, broadcastTransaction } from './bitUtils';
 
 export async function anchorHash(
   documentContent: string | Buffer,
@@ -31,7 +30,7 @@ export async function anchorHash(
   // 2. Hash document
   const docHash = hashDocument(documentContent);
   console.log(`Document hash: 0x${docHash.toString('hex')}`);
-
+  
   // 3. Get UTXOs
   const utxos = await getUTXOs(address!);
   if (utxos.length === 0) {
@@ -104,7 +103,7 @@ export async function anchorHash(
   const txid = await broadcastTransaction(tx.toHex());
 
   console.log(`✅ Anchored! TXID: ${txid}`);
-  console.log(`https://mempool.space/testnet/tx/${txid}`);
+  console.log(`https://mempool.space/testnet4/tx/${txid}`);
 
   if(txid){
       return { txid, hash: `0x${docHash.toString('hex')}` };
