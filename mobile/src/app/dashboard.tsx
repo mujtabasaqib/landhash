@@ -1,0 +1,45 @@
+import { StatusBar } from 'expo-status-bar';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import DashboardCard from '../components/DashboardCard';
+import Logo from '../components/Logo';
+import { colors, fonts } from '../constants/theme';
+
+export default function Dashboard() {
+  return (
+    <SafeAreaView style={styles.screen}>
+      <StatusBar style="dark" />
+      <View style={styles.header}>
+        <Logo />
+        <Text style={styles.heading}>Land Records System</Text>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.grid}>
+        <DashboardCard title="Verify" icon="shield-checkmark" color={colors.green700} />
+        <DashboardCard title="My Land" icon="map" color={colors.red} />
+        <DashboardCard title="Profile" icon="person" color={colors.yellow} textColor={colors.green900} />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.green50 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 20,
+    backgroundColor: colors.green100,
+  },
+  heading: { flexShrink: 1, fontFamily: fonts.semibold, fontSize: 22, color: colors.green900 },
+  grid: {
+    flexGrow: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignContent: 'center',
+    justifyContent: 'space-between',
+    rowGap: 20,
+    padding: 20,
+  },
+});
