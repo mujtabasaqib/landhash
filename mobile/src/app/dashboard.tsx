@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,7 +16,7 @@ export default function Dashboard() {
       </View>
 
       <ScrollView contentContainerStyle={styles.grid}>
-        <DashboardCard title="Verify" icon="shield-checkmark" color={colors.green700} />
+        <DashboardCard title="Verify" icon="shield-checkmark" color={colors.green700} onPress={() => router.push('/verify')} />
         <DashboardCard title="My Land" icon="map" color={colors.red} />
         <DashboardCard title="Profile" icon="person" color={colors.yellow} textColor={colors.green900} />
       </ScrollView>
