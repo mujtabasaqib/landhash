@@ -192,3 +192,23 @@ export async function listParcelsForGovtActor(userId: number){
     }))
   }));
 }
+
+export async function listParcelsForGovtActorApproval(){
+  const myParcels = await prisma.landParcel.findMany({
+  where: { status: "DRAFT" },
+  include: {
+      anchoredDocs: {
+        where: { documentType: 'FARD' },
+        take: 1 
+      }
+    }
+});
+ return myParcels.map(parcel => ({
+    ...parcel,
+    anchoredDocs: parcel.anchoredDocs.map(doc => ({
+      ...doc,
+      ethBlockNumber: doc.ethBlockNumber?.toString() ?? null,
+      btcBlockHeight: doc.btcBlockHeight?.toString() ?? null,
+    }))
+  }));
+}

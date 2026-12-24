@@ -15,8 +15,17 @@ const adminNav: NavItem[] = [
 ];
 
 const govtNav: NavItem[] = [
-  { label: "Dashboard",   href: "/dashboard",          icon: "▦" },
+  { label: "Dashboard", href: "/dashboard", icon: "▦" },
   { label: "Land Parcels",href: "/land",               icon: "🗺" },
+  { label: "Transfers",   href: "/transfers",          icon: "⇄" },
+  { label: "Register",href: "/land/register",               icon: "🗺" },
+  { label: "Verify",href: "/land/verify",               icon: "✓" },
+];
+
+const govtNav1: NavItem[] = [
+  { label: "Dashboard", href: "/dashboard", icon: "▦" },
+  { label: "Assigned Parcels",href: "/land/approve",               icon: "🗺" },
+  { label: "Land Parcels",href: "/land",               icon: "⛰️" },
   { label: "Transfers",   href: "/transfers",          icon: "⇄" },
   { label: "Register",href: "/land/register",               icon: "🗺" },
   { label: "Verify",href: "/land/verify",               icon: "✓" },
@@ -36,7 +45,8 @@ export default function Sidebar() {
 
   const navItems =
     user.role === "ADMIN" ? adminNav :
-    user.role === "LANDOWNER" ? landownerNav : govtNav;
+    user.role === "LANDOWNER" ? landownerNav :
+    user.role === "PATWARI" ? govtNav : govtNav1;
 
   const initials = user.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
