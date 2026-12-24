@@ -2,7 +2,7 @@ import { createContext, ReactNode, useContext, useEffect, useState } from 'react
 import * as SecureStore from 'expo-secure-store';
 import { apiFetch } from '../services/api';
 
-type Auth = { token: string | null; login: (cnic: string, password: string) => Promise<void> };
+type Auth = { token: string | null; login: (cnic: string, password: string) => Promise<void>; logout: () => Promise<void>;};
 
 const AuthContext = createContext<Auth>(null!);
 export const useAuth = () => useContext(AuthContext);
@@ -21,5 +21,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(data.token);
   };
 
-  return <AuthContext.Provider value={{ token, login }}>{children}</AuthContext.Provider>;
+  const logout = async () => {
+    await SecureStore.deleteItemAsync('token');
+    setToken(null);
+  };
+
+  return <AuthContext.Provider value={{ token, login, logout }}>{children}</AuthContext.Provider>;
 }

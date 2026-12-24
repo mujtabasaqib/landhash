@@ -36,7 +36,8 @@
       "expo-font",
       "@react-native-vector-icons/ionicons",
       "expo-secure-store",
-      "@react-native-vector-icons/material-design-icons"
+      "@react-native-vector-icons/material-design-icons",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

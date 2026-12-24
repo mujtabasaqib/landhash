@@ -10,11 +10,12 @@ import { useAuth } from '../context/AuthContext';
 export default function Dashboard() {
   const { token } = useAuth();
 
-  // Swap the alert for router.push once My Land and Profile exist
   const openPrivate = () => {
     if (!token) return router.push('/login');
     Alert.alert('Coming soon');
   };
+
+  const openMyLand = () => router.push(token ? '/my-land' : '/login');
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -26,7 +27,7 @@ export default function Dashboard() {
 
       <ScrollView contentContainerStyle={styles.grid}>
         <DashboardCard title="Verify" icon="shield-checkmark" color={colors.green700} onPress={() => router.push('/verify')} />
-        <DashboardCard title="My Land" icon="map" color={colors.red} onPress={openPrivate} />
+        <DashboardCard title="My Land" icon="map" color={colors.red} onPress={openMyLand} />
         <DashboardCard title="Profile" icon="person" color={colors.yellow} textColor={colors.green900} onPress={openPrivate} />
       </ScrollView>
     </SafeAreaView>
