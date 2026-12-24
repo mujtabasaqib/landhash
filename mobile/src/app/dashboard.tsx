@@ -1,12 +1,21 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DashboardCard from '../components/DashboardCard';
 import Logo from '../components/Logo';
 import { colors, fonts } from '../constants/theme';
+import { useAuth } from '../context/AuthContext';
 
 export default function Dashboard() {
+  const { token } = useAuth();
+
+  // Swap the alert for router.push once My Land and Profile exist
+  const openPrivate = () => {
+    if (!token) return router.push('/login');
+    Alert.alert('Coming soon');
+  };
+
   return (
     <SafeAreaView style={styles.screen}>
       <StatusBar style="dark" />
@@ -17,8 +26,8 @@ export default function Dashboard() {
 
       <ScrollView contentContainerStyle={styles.grid}>
         <DashboardCard title="Verify" icon="shield-checkmark" color={colors.green700} onPress={() => router.push('/verify')} />
-        <DashboardCard title="My Land" icon="map" color={colors.red} />
-        <DashboardCard title="Profile" icon="person" color={colors.yellow} textColor={colors.green900} />
+        <DashboardCard title="My Land" icon="map" color={colors.red} onPress={openPrivate} />
+        <DashboardCard title="Profile" icon="person" color={colors.yellow} textColor={colors.green900} onPress={openPrivate} />
       </ScrollView>
     </SafeAreaView>
   );

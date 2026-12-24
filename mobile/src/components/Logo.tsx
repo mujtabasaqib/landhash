@@ -1,13 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../constants/theme';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 
 export default function Logo({ size = 48 }: { size?: number }) {
   return (
     <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2 }]}>
-      {/* \uFE0E asks for the plain symbol instead of the emoji */}
-      <Text allowFontScaling={false} style={{ fontSize: size * 0.55, color: colors.white }}>
-        {'\u2696\uFE0E'}
-      </Text>
+      <MaterialDesignIcons name="scale-balance" size={size * 0.6} color={colors.white} /> 
     </View>
   );
 }
