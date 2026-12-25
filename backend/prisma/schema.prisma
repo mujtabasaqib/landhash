@@ -79,6 +79,7 @@ model User {
   id            Int      @id @default(autoincrement())
   cnic          String   @unique
   walletAddress String?  @unique
+  wallet        Wallet?
   name          String
   phone         String
   email         String?  @unique
@@ -87,6 +88,7 @@ model User {
   address       String?
   role          Role     @default(LANDOWNER)
   isActive      Boolean  @default(true)
+  isRegistered  Boolean @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -251,4 +253,14 @@ model Notification {
   entityType  String?          
   entityId    Int?
   createdAt   DateTime         @default(now())
+}
+
+model Wallet {
+  userId              Int      @id
+  user                User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  address             String   @unique
+  encryptedPrivateKey String
+  iv                  String
+  authTag             String
+  createdAt           DateTime @default(now())
 }

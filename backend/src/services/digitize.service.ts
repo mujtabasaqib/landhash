@@ -6,6 +6,7 @@ import { PrismaClient } from '@prisma/client';
 import { HashService } from '../services/hashService';
 const LandRegistryArtifact = require('../../../artifacts/contracts/LandRegistry.sol/LandRegistry.json');
 import { anchorHash } from '../scripts/bitAnchor';
+import { getOrCreateOwner } from '../services/wallet.service';
 
 const connectionString = `${process.env.DATABASE_URL}`
 
@@ -100,9 +101,11 @@ export async function digitizeParcel(input: LandRecord, digitizerId: number) {
     
      // 4. Store in PostgreSQL first
       const dbRecord = await storeInDb(input, digitizerId);
+
+      const owner = await getOrCreateOwner(input.cnic);
      
       // 5. Register on blockchain
-      const receipt = await registerOnChain(contract, input, documentHash, nonce);
+      const receipt = await registerOnChain(contract, input, documentHash, nonce, owner.address);
       nonce++;
 
       //btc hash store
@@ -198,10 +201,10 @@ async function createAnchoredDocument(
   });
 }
 
-async function registerOnChain(contract: Contract, record: LandRecord, documentHash: string, nonce: number){
+async function registerOnChain(contract: Contract, record: LandRecord, documentHash: string, nonce: number, address: string){
       const tx = await contract.registerParcel(
         record.khasraNumber,       // string
-        "0xbcd4042de499d14e55001ccbb24a551f3b954096",       // address
+        address,       // address
         documentHash,              // bytes32
         { nonce: nonce  }
       );

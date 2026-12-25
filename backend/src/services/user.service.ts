@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import { Role } from "@prisma/client";
 import prisma from "../lib/prisma";
 import { sendGovtActorWelcomeEmail } from "./email.service";
+import { getOrCreateOwner } from './wallet.service'; 
 
 const GOVT_ROLES: Role[] = [Role.PATWARI, Role.TEHSILDAR];
 const SALT_ROUNDS = 10;
@@ -91,29 +92,32 @@ export async function registerLandowner(input: RegisterLandownerInput) {
   const existing = await prisma.user.findFirst({
     where: {
       OR: [
-        { cnic: input.cnic },
+        { cnic: input.cnic, isRegistered: true },
         ...(input.email ? [{ email: input.email }] : []),
       ],
     },
   });
 
   if (existing) {
-    const conflict = existing.cnic === input.cnic ? "CNIC" : "email";
+    const conflict = existing.cnic === input.cnic ? 'CNIC' : 'email';
     throw new Error(`A user with this ${conflict} already exists.`);
   }
 
   const hashed = await bcrypt.hash(input.password, SALT_ROUNDS);
 
-  const user = await prisma.user.create({
+  const { id } = await getOrCreateOwner(input.cnic);
+
+  const user = await prisma.user.update({
+    where: { id, isRegistered: false },
     data: {
-      cnic: input.cnic,
       name: input.name,
       phone: input.phone,
       email: input.email,
       address: input.address,
       password: hashed,
-      role: Role.LANDOWNER,   // hardcoded, user can never self-assign a role
+      role: Role.LANDOWNER, 
       mustChangePassword: false,
+      isRegistered: true,
     },
     select: {
       id: true, cnic: true, name: true,
@@ -123,14 +127,9 @@ export async function registerLandowner(input: RegisterLandownerInput) {
 
   //landparcels linked 
   await prisma.landParcel.updateMany({
-  where: {
-    ownerCnic: user.cnic,
-    ownerId: null          
-  },
-  data: {
-    ownerId: user.id
-  }
-});
+    where: { ownerCnic: user.cnic, ownerId: null },
+    data: { ownerId: user.id },
+  });
 
   return user;
 }
