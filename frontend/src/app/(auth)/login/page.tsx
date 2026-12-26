@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "../../context/AuthContext";
+import { formatCnic } from "../../lib/formatCnic";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -16,8 +17,8 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(cnic, password);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -46,7 +47,7 @@ export default function LoginPage() {
               type="text"
               placeholder="XXXXX-XXXXXXX-X"
               value={cnic}
-              onChange={(e) => setCnic(e.target.value)}
+              onChange={(e) => setCnic(formatCnic(e.target.value))}
               required
             />
           </div>

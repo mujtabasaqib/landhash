@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "../../lib/api";
+import { formatCnic } from "../../lib/formatCnic";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -14,7 +15,8 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: name === "cnic" ? formatCnic(value) : value }));
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -28,8 +30,8 @@ export default function RegisterPage() {
       });
       setSuccess("Account created. You can now sign in.");
       setTimeout(() => router.push("/login"), 1500);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
