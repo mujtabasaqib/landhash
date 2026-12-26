@@ -91,6 +91,16 @@ export default function Verify() {
     }
 
     const { result } = state;
+    if (result.reason) {
+      return (
+        <View style={styles.center}>
+          <Text style={styles.text}>
+            {result.reason === 'HASH_NOT_FOUND' ? 'No record found for this code.' : 'Parcel record not found.'}
+          </Text>
+          <Button title="Scan again" onPress={scanAgain} />
+        </View>
+      );
+    }
     const rows = [
       ['Owner CNIC', result.ownerCnic],
       ['Khasra Number', result.khasraNumber],
@@ -108,6 +118,11 @@ export default function Verify() {
         <Text style={[styles.badge, { backgroundColor: result.verified ? colors.green700 : colors.red }]}>
           {result.verified ? 'Verified' : 'Not verified'}
         </Text>
+
+        {!result.verified && (
+          <Text style={styles.text}>The details below failed verification, don’t rely on them.</Text>
+        )}
+        
         <View style={styles.card}>
           {rows.map(([label, value]) => (
             <View key={label}>

@@ -64,14 +64,13 @@ export async function verify(req: AuthRequest, res: Response) {
 
     const result = await verifyParcel(khasraNumber, input);
 
-   return res.status(200).json({
-      verified: result?.match,
-      computedHash: result?.computedHash,
-      storedHash: result?.storedHash,
-      anchoredAt: result?.anchoredAt,
-      txHash: result?.txHash,
-      btcTx: result?.btcTx,
-    });
+    if ('reason' in result) {
+        return res.status(200).json({ verified: false, reason: result.reason });
+    }
+
+    const { match, ...details } = result;
+    return res.status(200).json({ verified: match, ...details });
+    
   } catch (err: any) {
     res.status(400).json({ message: err.message });
   }
@@ -132,24 +131,10 @@ export async function verifyByHashData(req: AuthRequest, res: Response){
   try {
 
     const { hash } = req.params;
-    const result = await verifyHash(hash.toString());
-
-    return res.status(200).json({
-      verified: result?.match,
-      ownerCnic: result?.ownerCnic, 
-     khasraNumber: result?.khasraNumber, 
-     khataNumber: result?.khataNumber,
-      khewatNumber: result?.khewatNumber,
-      mauza: result?.mauza,
-      tehsil: result?.tehsil,
-        district: result?.district,
-        area: result?.area,
-        areaUnit: result?.areaUnit,
-        landUse: result?.landUse,
-    });
-
+    const { match, ...details } = await verifyHash(hash.toString());
+    return res.status(200).json({ verified: match, ...details });
   } catch (error) {
     console.log(error);
-    res.status(400).json({ message: "Failed to verify" });
+    res.status(503).json({ message: "Failed to verify" });
   }
 }

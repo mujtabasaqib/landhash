@@ -10,8 +10,9 @@ const adapter = new PrismaPg({ connectionString })
 const prisma = new PrismaClient({ adapter })
 
 async function copyDbRecords() {
-  
-  const records = await prisma.landParcel.findMany();
+  const records = await prisma.landParcel.findMany({
+    include: { owner: { include: { wallet: true } } },
+  });
   console.log(`Found ${records.length} records to process`);
 
   // Connect to blockchain
@@ -44,9 +45,13 @@ async function copyDbRecords() {
           console.log("Anchored doc missing.");
           continue;
       }
+
+      const address = record.owner?.wallet?.address;
+      
+      if (!address) continue;
       
       // Register on blockchain
-      await registerOnChain(contract, record.khasraNumber, anchoredDoc.sha256Hash, nonce);
+      await registerOnChain(contract, record.khasraNumber, anchoredDoc.sha256Hash, nonce, address);
       nonce++;
 
        console.log(`✓ Completed ${record.khasraNumber}\n`);
@@ -61,10 +66,10 @@ async function copyDbRecords() {
   await prisma.$disconnect();
 }
 
-async function registerOnChain(contract: Contract, khasraNumber: string, documentHash: string, nonce: number){
-      const tx = await contract.registerParcel(
+async function registerOnChain(contract: Contract, khasraNumber: string, documentHash: string, nonce: number, address: string){
+  const tx = await contract.registerParcel(
         khasraNumber,       
-        "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",     
+        address,     
         documentHash,            
         { nonce: nonce  }
       );

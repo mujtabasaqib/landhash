@@ -1,5 +1,6 @@
 export type VerifyResult = {
   verified?: boolean;
+  reason?: 'HASH_NOT_FOUND' | 'PARCEL_NOT_IN_DB';
   ownerCnic?: string;
   khasraNumber?: string;
   khataNumber?: string;

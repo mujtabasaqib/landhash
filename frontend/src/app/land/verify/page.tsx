@@ -6,18 +6,17 @@ import Sidebar from "../../components/Sidebar";
 
 interface VerifyByKhasraResult {
   verified: boolean;
-  parcel?: {
-    khasraNumber: string;
-    mauza: string;
-    tehsil: string;
-    district: string;
-    status: string;
-  };
-  computedHash: string;
-  storedHash: string;
-  anchoredAt: Date;
-  txHash: string;
-  btcTx: string;
+  reason?: string;
+  anchorValid?: boolean;
+  rowValid?: boolean;
+  ownerValid?: boolean;
+  detailsValid?: boolean | null;
+  cnicValid?: boolean | null;
+  computedHash?: string;
+  storedHash?: string;
+  anchoredAt?: string | null;
+  txHash?: string | null;
+  btcTx?: string | null;
 }
 
 interface LandownerVerifyForm {
@@ -38,6 +37,47 @@ const emptyVerifyForm: LandownerVerifyForm = {
   mauza: "", tehsil: "", district: "",
   area: "", areaUnit: "Marla", landUse: "",
 };
+
+const REASONS: Record<string, string> = {
+  PARCEL_NOT_IN_DB: "No parcel found with this khasra number.",
+  NO_ANCHORED_DOCUMENT: "This parcel has no anchored document.",
+  PARCEL_NOT_ON_CHAIN: "This parcel is not registered on the blockchain.",
+};
+
+const CHECKS = [
+  ["anchorValid", "Original record matches blockchain"],
+  ["rowValid", "Database land details are unchanged"],
+  ["ownerValid", "Database owner matches blockchain owner"],
+  ["detailsValid", "Entered land details match original record"],
+  ["cnicValid", "Entered CNIC matches current owner"],
+] as const;
+
+function ResultBox({ result }: { result: VerifyByKhasraResult }) {
+  return (
+    <div className={`alert ${result.verified ? "alert-success" : "alert-error"}`}
+      style={{ marginTop: "1.25rem" }}>
+      <strong>{result.verified ? "✓ Verified" : "✗ Not Verified"}</strong>
+
+      {result.reason ? (
+        <div>{REASONS[result.reason] ?? result.reason}</div>
+      ) : (
+        <>
+          {CHECKS.map(([key, label]) =>
+            result[key] == null ? null : (
+              <div key={key}>{result[key] ? "✓" : "✗"} {label}</div>
+            ))}
+          <div style={{ marginTop: "0.75rem", fontSize: "0.78rem", fontFamily: "var(--font-mono)", wordBreak: "break-all" }}>
+            <div><strong>Computed Hash:</strong> {result.computedHash}</div>
+            <div><strong>Stored Hash:</strong> {result.storedHash}</div>
+            <div><strong>ETH Tx Hash:</strong> {result.txHash ?? "—"}</div>
+            <div><strong>Anchored At:</strong> {result.anchoredAt ? new Date(result.anchoredAt).toLocaleString() : "—"}</div>
+            <div><strong>BTC TX:</strong> {result.btcTx ?? "—"}</div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 export default function LandVerifyPage() {
   const { token, user } = useAuth();
@@ -123,31 +163,7 @@ export default function LandVerifyPage() {
                       {loading ? "Verifying..." : "Verify"}
                     </button>
                   </form>
-
-                  {khasraResult && (
-                    <div
-                      className={`alert ${khasraResult.verified ? "alert-success" : "alert-error"}`}
-                      style={{ marginTop: "1.25rem" }}
-                    >
-                      <strong>{khasraResult.verified ? "✓ Verified" : "✗ Not Verified"}</strong>
-                      {khasraResult.parcel && (
-                        <div style={{ marginTop: "0.5rem", fontSize: "0.82rem", lineHeight: "1.6" }}>
-                          <div>Mauza: {khasraResult.parcel.mauza}</div>
-                          <div>Tehsil: {khasraResult.parcel.tehsil}</div>
-                          <div>District: {khasraResult.parcel.district}</div>
-                          <div>Status: {khasraResult.parcel.status}</div>
-                        </div>
-                      )}
-
-                      <div style={{ marginTop: "0.75rem", fontSize: "0.78rem", lineHeight: "1.8", fontFamily: "var(--font-mono)", wordBreak: "break-all" }}>
-      <div><strong>Computed Hash:</strong> {khasraResult.computedHash}</div>
-      <div><strong>Stored Hash:</strong>   {khasraResult.storedHash}</div>
-      <div><strong>ETH Tx Hash:</strong>       {khasraResult.txHash}</div>
-      <div><strong>Anchored At:</strong>   {new Date(khasraResult.anchoredAt).toLocaleString()}</div>
-      <div><strong>BTC TX:</strong>   {khasraResult.btcTx}</div> 
-    </div>
-                    </div>
-                  )}
+                 {khasraResult && <ResultBox result={khasraResult} />} 
                 </>
               )}
 
@@ -207,22 +223,7 @@ export default function LandVerifyPage() {
                       {loading ? "Verifying..." : "Verify Record"}
                     </button>
                   </form>
-
-                  {verifyResult && (
-                    <div
-                      className={`alert ${verifyResult.verified ? "alert-success" : "alert-error"}`}
-                      style={{ marginTop: "1.25rem" }}
-                    >
-                      <strong>{verifyResult.verified ? "✓ Verified" : "✗ Not Verified"}</strong>
-                      <div style={{ marginTop: "0.75rem", fontSize: "0.78rem", lineHeight: "1.8", fontFamily: "var(--font-mono)", wordBreak: "break-all" }}>
-      <div><strong>Computed Hash:</strong> {verifyResult.computedHash}</div>
-      <div><strong>Stored Hash:</strong>   {verifyResult.storedHash}</div>
-      <div><strong>ETH Tx Hash:</strong>       {verifyResult.txHash}</div>
-      <div><strong>Anchored At:</strong>   {new Date(verifyResult.anchoredAt).toLocaleString()}</div>
-      <div><strong>BTC TX:</strong>   {verifyResult.btcTx}</div>
-    </div>  
-                    </div>
-                  )}
+                 {verifyResult && <ResultBox result={verifyResult} />} 
                 </>
               )}
             </div>
