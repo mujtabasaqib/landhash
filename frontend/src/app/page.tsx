@@ -17,7 +17,7 @@ export default function RootPage() {
     if (isLoading || !user) return;
     if (user.role === "ADMIN") router.replace("/admin");
     else if (user.role === "LANDOWNER") router.replace("/land");
-    else router.replace("/dashboard");
+    else router.replace("/land");
   }, [user, isLoading, router]);
 
   // Render nothing while checking the session or redirecting.

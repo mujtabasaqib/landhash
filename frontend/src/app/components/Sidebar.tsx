@@ -15,7 +15,7 @@ const adminNav: NavItem[] = [
 ];
 
 const govtNav: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: "▦" },
+ // { label: "Dashboard", href: "/dashboard", icon: "▦" },
   { label: "Land Parcels",href: "/land",               icon: "🗺" },
   { label: "Register",href: "/land/register",               icon: "⛰️" },
   { label: "Verify", href: "/land/verify", icon: "✓" },
@@ -23,9 +23,9 @@ const govtNav: NavItem[] = [
 ];
 
 const govtNav1: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: "▦" },
-  { label: "Assigned Parcels",href: "/land/approve",               icon: "🗺" },
+  //{ label: "Dashboard", href: "/dashboard", icon: "▦" },
   { label: "Land Parcels",href: "/land",               icon: "⛰️" },
+  { label: "Assigned Parcels",href: "/land/approve",               icon: "🗺" },
   { label: "Transfers",   href: "/transfers/approve",          icon: "⇄" },
   { label: "Register",href: "/land/register",               icon: "🗺" },
   { label: "Verify", href: "/land/verify", icon: "✓" },

@@ -76,7 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   function redirectByRole(role: Role) {
     if (role === "ADMIN") router.push("/admin");
-    else if (role === "TEHSILDAR" || role === "PATWARI") router.push("/dashboard");
+    else if (role === "TEHSILDAR" || role === "PATWARI") router.push("/land");
     else router.push("/land");
   }
 
