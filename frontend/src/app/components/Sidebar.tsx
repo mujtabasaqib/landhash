@@ -34,7 +34,8 @@ const govtNav1: NavItem[] = [
 const landownerNav: NavItem[] = [
   { label: "My Land",     href: "/land",               icon: "🗺" },
   { label: "Verify",   href: "/land/verify",          icon: "✓" },
-  { label: "Transfers",   href: "/transfers",          icon: "⇄" },
+  { label: "Transfers", href: "/transfers", icon: "⇄" },
+  { label: "History", href: "/history", icon: "⏳" },
 ];
 
 export default function Sidebar() {

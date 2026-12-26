@@ -4,6 +4,7 @@ import { approveParcel } from "../services/approve.service";
 import { digitizeParcel, LandRecord } from "../services/digitize.service";
 import { verifyParcel, verifyHash } from "../services/compare.service";
 import { transferParcel, LandTransfer, approveTransferRequest } from "../services/transfer.service";
+import { getParcelHistory } from "../services/history.service";
 
 export async function digitize(req: AuthRequest, res: Response) {
   try {
@@ -136,5 +137,21 @@ export async function verifyByHashData(req: AuthRequest, res: Response){
   } catch (error) {
     console.log(error);
     res.status(503).json({ message: "Failed to verify" });
+  }
+}
+
+export async function parcelHistory(req: AuthRequest, res: Response) {
+  const { khasraNumber } = req.query;
+  if (typeof khasraNumber !== 'string' || !khasraNumber.trim()) {
+    return res.status(400).json({ message: 'khasraNumber is required' });
+  }
+
+  try {
+    const result = await getParcelHistory(khasraNumber.trim());
+    if (!result) return res.status(404).json({ message: 'Parcel not found on chain' });
+    return res.status(200).json(result);
+  } catch (err) {
+    console.error(err);
+    return res.status(503).json({ message: 'History is temporarily unavailable' });
   }
 }

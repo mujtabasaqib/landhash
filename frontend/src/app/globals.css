@@ -520,3 +520,67 @@ tbody tr:hover td { background: var(--green-50); }
 
 .skeleton-icon { font-size: 2.5rem; opacity: 0.3; }
 .skeleton-text { font-size: 0.875rem; }
+
+.timeline {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+
+.timeline-item {
+  position: relative;
+  padding: 0 0 1.5rem 2rem;
+  color: var(--gray-700);
+}
+
+/* dot */
+.timeline-item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 3px solid var(--green-500);
+  background: var(--white);
+}
+
+/* line down to the older event */
+.timeline-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 18px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--gray-300);
+}
+
+.timeline-item:first-child::after {
+  background: var(--green-500);
+  box-shadow: 0 0 0 4px var(--green-100);
+}
+
+.timeline-title {
+  font-weight: 600;
+  color: var(--green-900);
+}
+
+.timeline-badge {
+  margin-left: 0.5rem;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  background: var(--green-100);
+  color: var(--green-700);
+  font-size: 0.72rem;
+}
+
+.timeline-meta {
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--gray-500);
+  word-break: break-all;
+}

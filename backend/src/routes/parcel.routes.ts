@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { Role } from "@prisma/client";
 import { authenticate, authorize } from "../middleware/auth.middleware";
-import { digitize, approve, verify, verifyByHash, verifyByHashData, transfer, approveTransfer } from "../controllers/parcel.controller";
+import { digitize, approve, verify, verifyByHash, verifyByHashData, transfer, approveTransfer, parcelHistory } from "../controllers/parcel.controller";
 
 const router = Router();
 
@@ -10,6 +10,7 @@ router.post("/verify", verify);
 router.get("/verify/:hash", verifyByHash);
 router.get("/verify/:hash/data", verifyByHashData);
 router.post("/transfer", authenticate, transfer);
+router.get("/history", authenticate, parcelHistory);
 
 router.use(authenticate, authorize(Role.PATWARI, Role.TEHSILDAR));
 
