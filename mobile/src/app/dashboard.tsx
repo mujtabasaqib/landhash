@@ -12,6 +12,7 @@ export default function Dashboard() {
 
   const openMyLand = () => router.push(token ? '/my-land' : '/login');
   const openProfile = () => router.push(token ? '/profile' : '/login');
+  const openTransfer = () => router.push(token ? '/transfer' : '/login');
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -24,6 +25,7 @@ export default function Dashboard() {
       <ScrollView contentContainerStyle={styles.grid}>
         <DashboardCard title="Verify" icon="shield-checkmark" color={colors.green700} onPress={() => router.push('/verify')} />
         <DashboardCard title="My Land" icon="map" color={colors.red} onPress={openMyLand} />
+        <DashboardCard title="Transfer" icon="swap-horizontal" color={colors.green500} onPress={openTransfer} />
         <DashboardCard title="Profile" icon="person" color={colors.yellow} textColor={colors.green900} onPress={openProfile} />
       </ScrollView>
     </SafeAreaView>
