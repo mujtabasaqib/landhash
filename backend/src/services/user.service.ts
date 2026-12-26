@@ -234,3 +234,25 @@ export async function listParcelsForTransferApproval() {
     orderBy: { createdAt: "asc" }, 
   });
 }
+
+const parcelSummary = {
+  select: { khasraNumber: true, mauza: true, tehsil: true, district: true, area: true, areaUnit: true },
+};
+
+export async function listMyTransferRequests(userId: number) {
+  return prisma.transferRequest.findMany({
+    where: { sellerId: userId },
+    select: {
+      id: true,
+      status: true,
+      transferPrice: true,
+      rejectionReason: true,
+      ethTxHash: true,
+      createdAt: true,
+      completedAt: true,
+      buyer: { select: { name: true, cnic: true } },
+      parcel: parcelSummary,
+    },
+    orderBy: { createdAt: "desc" },
+  });
+}

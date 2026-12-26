@@ -1,5 +1,5 @@
 import { Redirect, Stack } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fonts } from '../constants/theme';
@@ -8,10 +8,23 @@ import { apiFetch } from '../services/api';
 
 const emptyForm = { buyerName: '', buyerCnic: '', khasraNumber: '', transferPrice: '' };
 
+interface TransferRequest {
+  id: number;
+  status: 'INITIATED' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'COMPLETED';
+  transferPrice: string | null;
+  rejectionReason: string | null;
+  createdAt: string;
+  buyer: { name: string; cnic: string };
+  parcel: { khasraNumber: string };
+}
+
 const formatCnic = (value: string) => {
   const d = value.replace(/\D/g, '').slice(0, 13);
   return [d.slice(0, 5), d.slice(5, 12), d.slice(12)].filter(Boolean).join('-');
 };
+
+const formatPrice = (price: string | null) =>
+  price === null ? '—' : `Rs. ${Number(price).toLocaleString()}`;
 
 function Field({ label, ...props }: TextInputProps & { label: string }) {
   return (
@@ -28,6 +41,26 @@ export default function Transfer() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
+  const [requests, setRequests] = useState<TransferRequest[]>([]);
+  const [listLoading, setListLoading] = useState(true);
+  const [listError, setListError] = useState('');
+
+  const loadRequests = useCallback(async () => {
+    if (!token) return;
+    try {
+      const data = await apiFetch('/users/parcels/transfer/mine', undefined, token);
+      setRequests(data.requests);
+      setListError('');
+    } catch (err) {
+      setListError(err instanceof Error ? err.message : 'Something went wrong');
+    } finally {
+      setListLoading(false);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    loadRequests();
+  }, [loadRequests]);
 
   if (!token) return <Redirect href="/login" />;
 
@@ -46,6 +79,7 @@ export default function Transfer() {
       await apiFetch('/parcels/transfer', form, token);
       setSuccess('Land parcel transfer request initiated successfully.');
       setForm(emptyForm);
+      await loadRequests();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
@@ -71,6 +105,32 @@ export default function Transfer() {
               <Text style={styles.buttonText}>{loading ? 'Transferring...' : 'Transfer Parcel'}</Text>
             </Pressable>
           </View>
+
+          <View style={styles.card}>
+            <View style={styles.row}>
+              <Text style={styles.label}>My Transfer Requests</Text>
+              <Text style={styles.meta}>{requests.length} record{requests.length !== 1 ? 's' : ''}</Text>
+            </View>
+
+            {!!listError && <Text style={styles.error}>{listError}</Text>}
+            {listLoading && <Text style={styles.meta}>Loading...</Text>}
+            {!listLoading && !listError && requests.length === 0 && <Text style={styles.meta}>No transfer requests yet.</Text>}
+
+            {requests.map((r) => (
+              <View key={r.id} style={styles.item}>
+                <View style={styles.row}>
+                  <Text style={styles.label}>Khasra {r.parcel.khasraNumber}</Text>
+                  <Text style={[styles.badge, r.status === 'REJECTED' && styles.badgeRed, (r.status === 'APPROVED' || r.status === 'COMPLETED') && styles.badgeGreen]}>
+                    {r.status.replace('_', ' ')}
+                  </Text>
+                </View>
+                <Text style={styles.text}>Buyer: {r.buyer.name}</Text>
+                <Text style={styles.text}>Price: {formatPrice(r.transferPrice)}</Text>
+                {r.status === 'REJECTED' && !!r.rejectionReason && <Text style={styles.error}>Reason: {r.rejectionReason}</Text>}
+                <Text style={styles.meta}>Requested: {new Date(r.createdAt).toLocaleDateString()}</Text>
+              </View>
+            ))}
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -80,7 +140,7 @@ export default function Transfer() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.green50 },
   flex: { flex: 1 },
-  content: { padding: 20 },
+  content: { padding: 20, gap: 16 },
   card: { gap: 16, padding: 20, borderRadius: 16, backgroundColor: colors.white },
   field: { gap: 6 },
   label: { fontFamily: fonts.semibold, color: colors.green900 },
@@ -90,4 +150,11 @@ const styles = StyleSheet.create({
   button: { padding: 14, borderRadius: 10, alignItems: 'center', backgroundColor: colors.green700 },
   disabled: { opacity: 0.6 },
   buttonText: { fontFamily: fonts.semibold, color: colors.white },
+  row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  item: { gap: 4, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.green100 },
+  text: { fontFamily: fonts.regular, color: colors.green900 },
+  meta: { fontFamily: fonts.regular, fontSize: 12, color: colors.green700 },
+  badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: '#eeeeee', fontFamily: fonts.semibold, fontSize: 12, color: '#555555' },
+  badgeGreen: { backgroundColor: colors.green100, color: colors.green700 },
+  badgeRed: { backgroundColor: '#fbeae8', color: colors.red },
 });

@@ -123,6 +123,16 @@ export async function listParcelsForTransferApprovalHandler(req: AuthRequest, re
   }
 }
 
+export async function listMyTransferRequestsHandler(req: AuthRequest, res: Response) {
+  try {
+    const requests = await userService.listMyTransferRequests(req.user!.userId);
+    res.status(200).json({ requests });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Failed to fetch transfer requests" });
+  }
+}
+
 export async function generatePdf(req: AuthRequest, res: Response){
   try {
   const { id } = req.params;
