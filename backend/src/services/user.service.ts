@@ -211,3 +211,26 @@ export async function listParcelsForGovtActorApproval(){
     }))
   }));
 }
+
+export async function listParcelsForTransferApproval() {
+ const party = { select: { name: true, cnic: true, phone: true } };
+
+  return prisma.transferRequest.findMany({
+    where: { status: "INITIATED" },
+    include: {
+      seller: party,
+      buyer: party,
+      parcel: {
+        select: {
+          khasraNumber: true,
+          mauza: true,
+          tehsil: true,
+          district: true,
+          area: true,
+          areaUnit: true,
+        },
+      },
+    },
+    orderBy: { createdAt: "asc" }, 
+  });
+}

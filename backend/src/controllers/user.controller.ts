@@ -113,6 +113,16 @@ export async function listParcelsForGovtActorApprovalHandler(req: AuthRequest, r
   }
 }
 
+export async function listParcelsForTransferApprovalHandler(req: AuthRequest, res: Response){
+    try {  
+    const requests = await userService.listParcelsForTransferApproval();
+    res.status(200).json({ requests });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Failed to fetch parcels" });
+  }
+}
+
 export async function generatePdf(req: AuthRequest, res: Response){
   try {
   const { id } = req.params;

@@ -26,7 +26,7 @@ const govtNav1: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: "▦" },
   { label: "Assigned Parcels",href: "/land/approve",               icon: "🗺" },
   { label: "Land Parcels",href: "/land",               icon: "⛰️" },
-  { label: "Transfers",   href: "/transfers",          icon: "⇄" },
+  { label: "Transfers",   href: "/transfers/approve",          icon: "⇄" },
   { label: "Register",href: "/land/register",               icon: "🗺" },
   { label: "Verify",href: "/land/verify",               icon: "✓" },
 ];

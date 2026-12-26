@@ -100,10 +100,10 @@ export async function digitizeParcel(input: LandRecord, digitizerId: number) {
      console.log(`Hash: ${documentHash}`);
     
      // 4. Store in PostgreSQL first
-      const dbRecord = await storeInDb(input, digitizerId);
 
       const owner = await getOrCreateOwner(input.cnic);
      
+      const dbRecord = await storeInDb(input, digitizerId, owner.id);
       // 5. Register on blockchain
       const receipt = await registerOnChain(contract, input, documentHash, nonce, owner.address);
       nonce++;
@@ -152,7 +152,7 @@ export async function digitizeParcel(input: LandRecord, digitizerId: number) {
   return { parcelId, txHash: receiptHash, docHash, btcTx, btcResultHash };
 }
 
-async function storeInDb(record: LandRecord, digitizedById: number) {
+async function storeInDb(record: LandRecord, digitizedById: number, ownerId: number) {
   const dbRecord = await prisma.landParcel.create({
     data: {
       khasraNumber: record.khasraNumber,
@@ -161,7 +161,8 @@ async function storeInDb(record: LandRecord, digitizedById: number) {
       mauza: record.mauza,
       tehsil: record.tehsil,
       district: record.district,
-      ownerCnic: record.cnic,         
+      ownerCnic: record.cnic,
+      ownerId,      
       area: parseInt(record.area),
       areaUnit: record.areaUnit || 'Marla',
       landUse: record.landUse || null,

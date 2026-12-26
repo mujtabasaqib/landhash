@@ -9,6 +9,7 @@ import {
   listParcelsForOwnerHandler,
   listParcelsForGovtActorHandler,
   listParcelsForGovtActorApprovalHandler,
+  listParcelsForTransferApprovalHandler,
   generatePdf
 } from "../controllers/user.controller";
 
@@ -18,6 +19,7 @@ router.post("/register", registerLandownerHandler);
 router.get("/my-parcels", authenticate, listParcelsForOwnerHandler);
 router.get("/parcels", authenticate, listParcelsForGovtActorHandler);
 router.get("/parcels/approval", authenticate, listParcelsForGovtActorApprovalHandler);
+router.get("/parcels/transfer/approval", authenticate, listParcelsForTransferApprovalHandler);
 router.get('/my-parcels/:id/pdf', generatePdf);
 
 // All user management routes require admin
