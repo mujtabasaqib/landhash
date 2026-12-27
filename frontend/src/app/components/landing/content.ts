@@ -1,5 +1,5 @@
 export const site = {
-  name: "Land Records Portal",
+  name: "LandHash",
   tagline: "Blockchain-verified land record system",
 };
 
@@ -16,7 +16,7 @@ export const hero = {
 
 export const about = {
   title: "About the portal",
-  text: "Land record portal serves as a blockchain based implementation for land record management process. Government Actors register land parcels and handle transfer requests. As a landowner you can login to the portal to manage the land parcels you own. Every land parcel has it's record stored in form of a hash on a blockchain in addition to data storage to ensure that records are tamper resistant. The state of each record can be audited. Anyone can verify the integrity of a land record by scanning the QR code or by entering details of the land parcel on portal to verify whether the records are authentic. The Land Record Portal serves as a gateway for Government Actors and Landowners to facilitate the management of land records.",
+  text: "LandHash serves as a blockchain based implementation for land record management process. Government Actors register land parcels and handle transfer requests. As a landowner you can login to the portal to manage the land parcels you own. Every land parcel has it's record stored in form of a hash on a blockchain in addition to data storage to ensure that records are tamper resistant. The state of each record can be audited. Anyone can verify the integrity of a land record by scanning the QR code or by entering details of the land parcel on portal to verify whether the records are authentic. The Land Record Portal serves as a gateway for Government Actors and Landowners to facilitate the management of land records.",
 };
 
 export const howItWorks = {
@@ -28,4 +28,4 @@ export const howItWorks = {
   ],
 };
 
-export const footer = "© 2026 Land Records Portal. All rights reserved.";
+export const footer = "© 2026 LandHash. All rights reserved.";

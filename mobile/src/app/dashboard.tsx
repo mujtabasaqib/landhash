@@ -20,7 +20,7 @@ export default function Dashboard() {
       <StatusBar style="dark" />
       <View style={styles.header}>
         <Logo />
-        <Text style={styles.heading}>Land Records System</Text>
+        <Text style={styles.heading}>LandHash</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.grid}>

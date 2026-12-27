@@ -13,7 +13,7 @@ export default function Splash() {
   return (
     <View style={styles.screen}>
       <Logo size={96} />
-      <Text style={styles.title}>Land Records System</Text>
+      <Text style={styles.title}>LandHash</Text>
     </View>
   );
 }
