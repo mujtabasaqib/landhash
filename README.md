@@ -12,7 +12,7 @@ A blockchain based implementation of land record system allowing for transparent
 
 ## Description
 
-LandHash serves as an interface for land record management for government actors and landowners. A landowner can independetly verify land records without going through an intermediary, view how ownership history changed over time for a given land parcel, and initiate transfer requests for a land parcel. A government actor can manage registration of land parcels and handle transfer requests. At the time of registration a select fields for a given land parcel are chosen and a hash is contructed from those fields this hash is then anchored on a blockchain allowing for transparent verification alongwith other checks for record verification, the database serves as a data layer for storing land records and user records and is used alongside the blockchain to prove verification. A public blockchain like Bitcoin or Ethereum serves as the source of truth for proving authenticity of land records. For the purpose of hash anchoring any one of the chains can be used and for the smart contract layer Ethereum is used. Ownership history is contructed from transfer events on-chain. LandHash uses a local Ethereum node to demonstrate how the system can be implemented. 
+LandHash serves as an interface for land record management for government actors and landowners. A landowner can independently verify land records without going through an intermediary, view how ownership history changed over time for a given land parcel, and initiate transfer requests for a land parcel. A government actor can manage registration of land parcels and handle transfer requests. At the time of registration a select fields for a given land parcel are chosen and a hash is constructed from those fields this hash is then anchored on a blockchain allowing for transparent verification along with other checks for record verification, the database serves as a data layer for storing land records and user records and is used alongside the blockchain to prove verification. A public blockchain like Bitcoin or Ethereum serves as the source of truth for proving authenticity of land records. For the purpose of hash anchoring any one of the chains can be used and for the smart contract layer Ethereum is used. Ownership history is constructed from transfer events on-chain. LandHash uses a local Ethereum node to demonstrate how the system can be implemented. 
 
 ## Architecture
 
@@ -94,7 +94,8 @@ npm run test:contracts
 
 ## Sample
 
-View screenshots and sample documents inside samples directory.
+View screenshots and sample documents inside samples directory. A digitization tx for a hashed record can be viewed at:
+[Hash anchored on chain using BTC](https://mempool.space/testnet4/tx/d6c4cb25d59c851e129fcff11d88e85dd6da3741b2a824cb1b2c3f14cc1c9169), the record for this hash is located under samples.
 
 ## License
 
